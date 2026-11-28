@@ -26,9 +26,12 @@ final class TicketPdf
         $navy=[7,27,73];$gold=[177,137,57];
         $p->SetDrawColor(...$navy);$p->SetLineWidth(.35);$p->RoundedRect($x+5,$y+5,91.6,142.4,2);
         $p->SetDrawColor(...$gold);$p->SetLineWidth(.18);$p->Rect($x+7,$y+7,87.6,138.4);
-        $logo=FCPATH.'assets/img/brand/escudo-oficial.svg';
-        if (!is_file($logo)) throw new RuntimeException('Escudo oficial no disponible.');
-        $p->ImageSVG($logo,$x+40.8,$y+9,20,23);
+        $logo=FCPATH.'assets/img/brand/escudo-academia-oficial.png';
+        $info=is_readable($logo)?getimagesize($logo):false;
+        if (!$info || $info[2]!==IMAGETYPE_PNG) throw new RuntimeException('Escudo PNG oficial no disponible.');
+        $scale=min(22/$info[0],23/$info[1]);
+        $lw=$info[0]*$scale;$lh=$info[1]*$scale;
+        $p->Image($logo,$x+(101.6-$lw)/2,$y+9,$lw,$lh,'PNG');
         $text=function(string $s,float $top,float $size,string $style='',array $color=[7,27,73],string $font='dejavusans') use($p,$x,$y):void {
             $p->SetFont($font,$style,$size);$p->SetTextColor(...$color);
             $p->SetXY($x+10,$y+$top);$p->Cell(81.6,5,$s,0,0,'C',false,'',1);
@@ -67,10 +70,10 @@ final class TicketPdf
         $p->SetFont('dejavusans','B',8);
         $p->SetXY($x+10,$y+126);$p->Cell(44,4,$preview?'NO VÁLIDO':implode('-',str_split($card['manual'],4)),0,0,'L',false,'',1);
         // 29 mm matrix with white clearance; physical quiet zone and readability require QA.
-        $p->SetFillColor(255,255,255);$p->Rect($x+54,$y+109,39,35,'F');
-        $p->write2DBarcode($preview?'ARS-MUESTRA-NO-VALIDA':PrintLayout::qrPayload($card['token']),'QRCODE,M',$x+58,$y+111,29,29,['border'=>0,'padding'=>0,'fgcolor'=>[0,0,0],'bgcolor'=>false], 'N');
+        $p->SetFillColor(255,255,255);$p->Rect($x+54,$y+109,39,36,'F');
+        $p->write2DBarcode($preview?'ARS-MUESTRA-NO-VALIDA':PrintLayout::qrPayload($card['token']),'QRCODE,M',$x+58,$y+112.5,29,29,['border'=>0,'padding'=>0,'fgcolor'=>[0,0,0],'bgcolor'=>false], 'N');
         $p->SetFont('dejavusans','',7);$p->SetTextColor(...$navy);
         $p->SetXY($x+10,$y+137);$p->Cell(44,4,$preview?'MUESTRA · SIN ACCESO':'Uso único · Validación digital',0,0,'L',false,'',1);
-        if ($preview) $text('MUESTRA NO VÁLIDA',8,7,'B',[160,30,30]);
+        if ($preview) $text('MUESTRA NO VÁLIDA',5.5,7,'B',[160,30,30]);
     }
 }

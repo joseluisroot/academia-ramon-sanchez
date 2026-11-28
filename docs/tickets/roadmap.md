@@ -13,3 +13,5 @@
 TKT-007 no bloquea MVP salvo decisión de Junta. QA continuo, no solo al final. No mezclar ramas de incrementos deportivos ni fotos. PR revisado hacia rama de despliegue, sin merge directo a main.
 
 Impresión confirmada: tarjeta vertical 4×6 pulgadas, pliego láser 12×18 pulgadas, 9 posiciones sin sangrado; diseño elegante de fondo blanco. Ver impresion.md. TKT-003 implementará plantilla y generación.
+
+Prioridad revisada: TKT-003.2.1 gráfico pospuesto por decisión del usuario. Completar TKT-003.3, distribución, venta y validación con plantilla funcional; no aprobar producción hasta pruebas físicas y QA. 

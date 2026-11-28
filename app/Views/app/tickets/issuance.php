@@ -2,7 +2,7 @@
 <?= $this->section('content') ?>
 <?php $url=site_url('tickets/eventos/'.$event['id']); ?>
 <p><a href="<?= esc($url,'attr') ?>">Volver al evento</a></p>
-<section class="tickets-hero"><span class="tickets-kicker">EMISIÓN · TKT-003.2</span><h1><?= esc($event['name']) ?></h1><p>Generación segura de lotes. Vista previa PDF sin credenciales válidas. La impresión oficial, venta e ingreso aún no están habilitados.</p></section>
+<section class="tickets-hero"><span class="tickets-kicker">EMISIÓN · TKT-003.3</span><h1><?= esc($event['name']) ?></h1><p>Generación segura de lotes. Vista previa PDF sin credenciales válidas. Impresión oficial por lote o rango; venta e ingreso aún no están habilitados.</p></section>
 <div class="tickets-metrics"><?php foreach ($types as $type): ?><div><small><?= esc($type['name']) ?></small><strong><?= esc((string)$type['available']) ?> disponibles</strong><p><?= esc((string)$type['issued']) ?> emitidas / <?= esc((string)$type['quota']) ?> cuota</p></div><?php endforeach ?></div>
 <section class="tickets-notice"><h2>Emitir lote</h2>
 <?php if (!$ready): ?><p role="alert">Configura la clave de emisión en el entorno privado antes de continuar.</p><?php elseif ($event['status']!=='OPEN'): ?><p>El evento debe estar abierto para emitir entradas.</p><?php elseif (!array_filter($types,static fn($t)=>$t['available']>0)): ?><p>No hay cuota disponible.</p><?php else: ?>
@@ -18,5 +18,18 @@
 <label>Formato <select name="format"><option value="single">Individual 4 × 6</option><option value="sheet">Pliego 12 × 18 (9 tarjetas)</option></select></label><button>Generar PDF de muestra</button></form></section>
 <?php endif ?>
 <section class="tickets-notice"><h2>Últimos lotes (hasta 100)</h2><?php if (!$batches): ?><p>Todavía no hay lotes.</p><?php endif ?>
-<?php foreach ($batches as $batch): ?><article class="tickets-type"><h3>Lote #<?= esc((string)$batch['id']) ?> · <?= esc($batch['name']) ?></h3><p><?= esc((string)$batch['quantity']) ?> tarjetas · N.º <?= esc(str_pad((string)$batch['first_serial'],6,'0',STR_PAD_LEFT)) ?> a <?= esc(str_pad((string)$batch['last_serial'],6,'0',STR_PAD_LEFT)) ?></p><small><?= esc(\App\Services\Tickets\EventPolicy::local($batch['created_at'])) ?> (hora local)</small></article><?php endforeach ?></section>
+<?php foreach ($batches as $batch): ?><article class="tickets-type"><h3>Lote #<?= esc((string)$batch['id']) ?> · <?= esc($batch['name']) ?></h3><p><?= esc((string)$batch['quantity']) ?> tarjetas · N.º <?= esc(str_pad((string)$batch['first_serial'],6,'0',STR_PAD_LEFT)) ?> a <?= esc(str_pad((string)$batch['last_serial'],6,'0',STR_PAD_LEFT)) ?></p><small><?= esc(\App\Services\Tickets\EventPolicy::local($batch['created_at'])) ?> (hora local)</small>
+<?php if ($ready && $event['status']==='OPEN' && auth()->user()->can('tickets.print')): ?>
+<details><summary>Imprimir o reimprimir tarjetas</summary>
+<form class="tickets-form" method="post" action="<?= esc($url.'/emision/lotes/'.$batch['id'].'/imprimir','attr') ?>" data-confirm="¿Confirmas la generación del PDF oficial? Custodia el documento; contiene credenciales reales.">
+<?= csrf_field() ?>
+<label>Formato <select name="format"><option value="sheet">Pliego láser 12 × 18</option><option value="single">Individual 4 × 6</option></select></label>
+<label>Desde correlativo <input type="number" name="first" min="<?= esc((string)$batch['first_serial'],'attr') ?>" max="<?= esc((string)$batch['last_serial'],'attr') ?>" value="<?= esc((string)$batch['first_serial'],'attr') ?>" required></label>
+<label>Hasta correlativo <input type="number" name="last" min="<?= esc((string)$batch['first_serial'],'attr') ?>" max="<?= esc((string)$batch['last_serial'],'attr') ?>" value="<?= esc((string)min($batch['last_serial'],$batch['first_serial']+99),'attr') ?>" required></label>
+<label>Operación <select name="mode"><option value="PRINT">Primera impresión</option><option value="REPRINT">Reimpresión</option></select></label>
+<label>Motivo (obligatorio para reimpresión) <input name="reason" maxlength="200"></label>
+<label class="tickets-check"><input type="checkbox" name="confirmed" value="yes" required> Confirmo y custodiaré el PDF.</label>
+<small>Máximo 100 tarjetas por solicitud. PRINT exige todas CREATED; REPRINT exige todas PRINTED.</small>
+<button>Generar PDF oficial</button></form></details>
+<?php endif ?></article><?php endforeach ?></section>
 <?= $this->endSection() ?>
