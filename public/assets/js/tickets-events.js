@@ -30,5 +30,28 @@ document.querySelectorAll('form').forEach(form => {
         };
         form.addEventListener('input',render);render();
     }
-    if(form.dataset.confirm)form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();});
+    if(form.dataset.ticketPrint && window.fetch && window.URL && URL.createObjectURL){
+        const feedback=form.querySelector('.tickets-feedback'), button=form.querySelector('button[type="submit"],button');
+        const notify=(message,error=false)=>{feedback.hidden=false;feedback.textContent=message;feedback.className='tickets-feedback '+(error?'is-error':'is-success');feedback.setAttribute('role',error?'alert':'status');};
+        form.addEventListener('submit',async e=>{
+            e.preventDefault();
+            if(button.disabled || !window.confirm(form.dataset.confirm))return;
+            button.disabled=true;notify('Generando PDF oficial…');
+            try{
+                const response=await fetch(form.action,{method:'POST',body:new FormData(form),credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/pdf, application/json'}});
+                const type=response.headers.get('content-type')||'';
+                if(type.includes('application/json')){
+                    const data=await response.json();
+                    if(data.csrf)document.querySelectorAll('input[type="hidden"]').forEach(input=>{if(input.name===form.dataset.csrfName)input.value=data.csrf;});
+                    notify(data.message||'Operación rechazada.',true);return;
+                }
+                if(!response.ok || !type.includes('application/pdf')){notify('No se recibió un PDF. Recarga la página para renovar la sesión y consulta el historial antes de reintentar.',true);return;}
+                const blob=await response.blob(), url=URL.createObjectURL(blob), link=document.createElement('a');
+                const match=(response.headers.get('content-disposition')||'').match(/filename="([^"]+)"/);
+                link.href=url;link.download=match?match[1]:'ARS-oficial.pdf';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+                window.location.reload();
+            }catch(err){notify('No se pudo confirmar la respuesta. Recarga y consulta el historial antes de reintentar.',true);}
+            finally{button.disabled=false;}
+        });
+    }else if(form.dataset.confirm)form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();});
 });

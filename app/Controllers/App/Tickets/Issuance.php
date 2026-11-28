@@ -29,9 +29,16 @@ final class Issuance extends BaseController
         }
         unset($type);
         $batches=$db->table('ticket_batches')->select('ticket_batches.id, ticket_batches.quantity, ticket_batches.first_serial, ticket_batches.last_serial, ticket_batches.created_at, ticket_types.name')->join('ticket_types','ticket_types.id=ticket_batches.type_id')->where('ticket_batches.event_id',$id)->orderBy('ticket_batches.id','DESC')->limit(100)->get()->getResultArray();
+        $printJobs=[];$printCounts=[];$printHistory=[];
+        if (auth()->user()->can('tickets.print')) {
+            $printJobs=$db->table('ticket_print_jobs j')->select('j.id,j.batch_id,j.actor_id,j.first_serial,j.last_serial,j.quantity,j.format,j.mode,j.reason,j.created_at,u.username')->join('users u','u.id=j.actor_id','left')->where('j.event_id',$id)->orderBy('j.id','DESC')->limit(100)->get()->getResultArray();
+            $counts=$db->table('tickets')->select('batch_id,status,COUNT(*) AS quantity')->where('event_id',$id)->groupBy(['batch_id','status'])->get()->getResultArray();
+            foreach($counts as $count) $printCounts[$count['batch_id']][$count['status']]=(int)$count['quantity'];
+            $printHistory=$db->table('ticket_status_history h')->select('t.serial_number,t.batch_id,h.from_status,h.to_status,h.reason,h.actor_id,h.created_at')->join('tickets t','t.id=h.ticket_id')->where('t.event_id',$id)->where('h.to_status','PRINTED')->orderBy('h.id','DESC')->limit(100)->get()->getResultArray();
+        }
         $ready=false;
         try {new TicketSecrets((string)env('ARS_TICKETS_KEY',''));$ready=true;} catch(Throwable) {}
-        return $this->response->setBody(view('app/tickets/issuance',compact('event','types','batches','ready')+['requestId'=>bin2hex(random_bytes(16))]));
+        return $this->response->setBody(view('app/tickets/issuance',compact('event','types','batches','ready','printJobs','printCounts','printHistory')+['requestId'=>bin2hex(random_bytes(16))]));
     }
     public function create(int $id): ResponseInterface
     {
