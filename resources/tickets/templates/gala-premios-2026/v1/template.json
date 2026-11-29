@@ -1,0 +1,36 @@
+{
+  "id": "gala-premios-2026",
+  "version": 1,
+  "width_mm": 101.6,
+  "height_mm": 152.4,
+  "background": "background.png",
+  "fields": {
+    "serial": {
+      "x": 9,
+      "y": 113,
+      "width": 46,
+      "height": 8,
+      "font_size": 22
+    },
+    "manual_label": {
+      "x": 9,
+      "y": 124,
+      "width": 46,
+      "height": 4,
+      "font_size": 8
+    },
+    "manual_code": {
+      "x": 9,
+      "y": 129,
+      "width": 46,
+      "height": 5,
+      "font_size": 9
+    },
+    "qr": {
+      "x": 60,
+      "y": 108.7,
+      "area_size": 30.5,
+      "matrix_size": 23
+    }
+  }
+}

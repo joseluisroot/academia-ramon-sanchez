@@ -1,0 +1,3 @@
+# Arte maestro de piloto
+
+Guardar la imagen aprobada 1024 x 1536 px como background.png en este directorio. No usar captura anotada. El archivo binario no está incluido en este commit. Resolución nativa 256 ppi a 4 x 6 pulgadas; la prueba física decidirá si se requiere arte de mayor resolución. La matriz provisional de 23 mm se ajusta a la sección inferior existente; verificar zona silenciosa y lectura física antes de ampliar o aprobar. Ejecutar `php scripts/ticket-hybrid-sample.php single` y `php scripts/ticket-hybrid-sample.php sheet`. Ambas salidas son inválidas para ingreso. No modifica impresión oficial ni base de datos.
