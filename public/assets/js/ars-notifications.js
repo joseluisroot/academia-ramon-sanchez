@@ -13,6 +13,19 @@
    const result=await Swal.fire({icon:'warning',titleText:options.title||'Confirmar operación',text:String(message),showCancelButton:true,confirmButtonText:options.confirmText||'Confirmar',cancelButtonText:'Cancelar',confirmButtonColor:options.danger?'#b91c1c':'#071b49',cancelButtonColor:'#64748b',focusCancel:true,reverseButtons:true,allowOutsideClick:false,customClass:{popup:'ars-swal-dialog',title:'ars-swal-title',htmlContainer:'ars-swal-message',confirmButton:'ars-swal-button',cancelButton:'ars-swal-button'}});
    return result.isConfirmed===true;
  };
- window.ARS=window.ARS||{};window.ARS.notify={success:m=>toast('success',m),error:m=>toast('error',m),warning:m=>toast('warning',m),info:m=>toast('info',m),confirm};
+ const loading=(title='Procesando solicitud',message='Estamos trabajando. No cierres esta ventana.')=>{
+   if(!window.Swal||typeof Swal.fire!=='function')throw new Error('SweetAlert2 no disponible');
+   const content=document.createElement('div');content.className='ars-processing-content';
+   const animation=document.createElement('div');animation.className='ars-processing-animation';animation.setAttribute('aria-hidden','true');
+   animation.innerHTML='<svg class="ars-processing-ball" viewBox="0 0 80 80" width="66" height="66" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="36" fill="#fff" stroke="#071b49" stroke-width="2"/><g fill="#071b49"><path d="M40 24 55 35 49 53 31 53 25 35Z"/><path d="M32 5 48 5 53 15 40 24 27 15Z M6 28 16 24 25 35 19 50 6 48Z M74 28 64 24 55 35 61 50 74 48Z M13 64 19 50 31 53 35 69 26 73Z M67 64 61 50 49 53 45 69 54 73Z"/></g><path d="m40 24 0-9 M25 35 16 24 M55 35 64 24 M31 53 26 73 M49 53 54 73 M35 69h10" stroke="#071b49" stroke-width="1.5"/></svg>';
+   const brand=document.createElement('p');brand.className='ars-processing-brand';brand.textContent='ARS TICKETS';
+   const detail=document.createElement('p');detail.className='ars-processing-message';detail.textContent=String(message);
+   const track=document.createElement('div');track.className='ars-processing-track';track.setAttribute('aria-hidden','true');track.append(document.createElement('span'));
+   const status=document.createElement('p');status.className='ars-processing-status';status.setAttribute('role','status');status.textContent='Procesando de forma segura…';
+   content.append(animation,brand,detail,track,status);
+   Swal.fire({titleText:String(title),html:content,showConfirmButton:false,showCancelButton:false,showCloseButton:false,allowOutsideClick:false,allowEscapeKey:false,returnFocus:true,backdrop:'rgba(7, 27, 49, .48)',customClass:{popup:'ars-swal-dialog ars-processing-dialog',title:'ars-swal-title'},didOpen:popup=>popup.setAttribute('aria-busy','true')});
+   return ()=>{if(Swal.getPopup()?.classList.contains('ars-processing-dialog'))Swal.close();};
+ };
+ window.ARS=window.ARS||{};window.ARS.notify={success:m=>toast('success',m),error:m=>toast('error',m),warning:m=>toast('warning',m),info:m=>toast('info',m),confirm,loading};
  document.querySelectorAll('[data-ars-flash]').forEach(el=>toast(el.dataset.arsFlash,el.textContent.trim()));
 })();
