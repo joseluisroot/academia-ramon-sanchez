@@ -6,7 +6,7 @@ $draft=$event['status']==='DRAFT';
 $summary=\App\Services\Tickets\EventPolicy::summary((int)$event['capacity'],$types);
 $statuses=['DRAFT'=>'Borrador','OPEN'=>'Abierto','CLOSED'=>'Cerrado','CANCELLED'=>'Cancelado'];
 ?>
-<section class="tickets-hero"><span class="tickets-kicker">GESTIÓN DE EVENTOS</span><h1><?= esc($event['name']) ?></h1><p><?= esc($event['venue']) ?> · <?= esc(\App\Services\Tickets\EventPolicy::local($event['starts_at'])) ?> · <?= esc($statuses[$event['status']]) ?></p></section>
+<section class="tickets-hero"><span class="tickets-kicker">GESTIÓN DE EVENTOS</span><h1><?= esc($event['name']) ?></h1><p><?= esc($event['venue']) ?> · <?= esc(\App\Services\Tickets\EventPolicy::local($event['starts_at'])) ?> · <?= view('app/tickets/components/status_badge',['status'=>$event['status']]) ?></p></section>
 <div class="tickets-metrics">
 <?php foreach (['Capacidad total'=>$event['capacity'],'Personas asignadas'=>$summary['assigned'],'Personas disponibles'=>$summary['available'],'Tarjetas configuradas'=>$summary['cards'],'Ingreso potencial (no recaudado)'=>'$'.number_format($summary['cents']/100,2),'Pliegos láser estimados'=>$summary['sheets']] as $label=>$value): ?>
 <div><small><?= esc($label) ?></small><strong><?= esc((string)$value) ?></strong></div>
@@ -16,7 +16,7 @@ $statuses=['DRAFT'=>'Borrador','OPEN'=>'Abierto','CLOSED'=>'Cerrado','CANCELLED'
 <?php if (auth()->user()->can('tickets.assign') && auth()->user()->can('tickets.sell')): ?><p><a class="tickets-action" href="<?= esc($url.'/ventas','attr') ?>">Distribución, ventas y liquidación</a></p><?php endif ?>
 <?php if (auth()->user()->can('tickets.validate')): ?><p><a class="tickets-action" href="<?= esc($url.'/acceso','attr') ?>">Control de acceso y asistencia</a></p><?php endif ?>
 <section class="tickets-notice"><h2>Configuración</h2><p>Plantilla: <?= esc($event['print_template']) ?> · 4 × 6 / 12 × 18 pulgadas.</p>
-<?php if ($draft): ?><form class="tickets-form" method="post" action="<?= esc($url,'attr') ?>"><?= csrf_field() ?><?= view('app/tickets/event_fields',['event'=>$event]) ?><button>Guardar cambios</button></form><?php endif ?>
+<?php if ($draft): ?><form class="tickets-form ars-event-form" method="post" action="<?= esc($url,'attr') ?>"><?= csrf_field() ?><?= view('app/tickets/event_fields',['event'=>$event]) ?><button>Guardar cambios</button></form><?php endif ?>
 </section>
 <section class="tickets-notice"><h2>Tipos de entradas</h2>
 <?php foreach ($types as $type): ?>

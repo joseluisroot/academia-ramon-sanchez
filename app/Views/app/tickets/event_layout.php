@@ -1,10 +1,37 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Eventos · ARS Tickets</title>
+<?php
+$navUser=auth()->user();
+$canManage=$navUser && $navUser->inGroup('institutional_admin') && $navUser->can('events.manage');
+$path=trim(service('request')->getUri()->getPath(),'/');
+$links=[['tickets','Inicio','home']];
+if($canManage)$links[]=['tickets/eventos','Eventos','calendar'];
+$context=[];
+if($canManage && isset($event['id'])){
+    $root='tickets/eventos/'.$event['id'];
+    $context[]=[$root,'Configuración','settings'];
+    if($navUser->can('tickets.issue'))$context[]=[$root.'/emision','Emisión e impresión','ticket'];
+    if($navUser->can('tickets.assign') && $navUser->can('tickets.sell'))$context[]=[$root.'/ventas','Distribución y ventas','wallet'];
+    if($navUser->can('tickets.validate'))$context[]=[$root.'/acceso','Control de acceso','scan'];
+    if($navUser->can('tickets.report') && $navUser->can('tickets.supervise') && $navUser->can('tickets.access'))$context[]=[$root.'/supervision','Supervisión y cierre','chart'];
+}
+$title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
+?>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071b49"><title><?= esc($title) ?> · ARS Tickets</title>
+<?php if(is_file(FCPATH.'assets/css/tailwind.css')): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tailwind.css'),'attr') ?>"><?php endif ?>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css'),'attr') ?>">
-<script defer src="<?= esc(base_url('assets/js/tickets-events.js'),'attr') ?>"></script></head><body class="tickets-page"><header class="tickets-header"><div class="tickets-shell tickets-header-inner"><div class="tickets-brand"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="48" height="48" alt="Escudo"><strong>ARS Tickets</strong></div><a class="tickets-exit" href="<?= esc(site_url('tickets'),'attr') ?>">Panel</a></div></header>
-<main class="tickets-shell tickets-main">
-<?php $navUser=auth()->user(); ?>
-<nav class="tickets-nav" aria-label="Navegación de eventos"><a href="<?= esc(site_url('tickets'),'attr') ?>">Panel</a>
-<?php if($navUser && $navUser->inGroup('institutional_admin') && $navUser->can('events.manage')): ?><a href="<?= esc(site_url('tickets/eventos'),'attr') ?>">Eventos</a>
-<?php if(isset($event['id'])): $navBase=site_url('tickets/eventos/'.$event['id']); foreach([''=>'Configuración','/emision'=>'Emisión e impresión','/ventas'=>'Distribución y ventas','/acceso'=>'Control de acceso','/supervision'=>'Dashboard y reportes'] as $suffix=>$label): ?><a href="<?= esc($navBase.$suffix,'attr') ?>"><?= esc($label) ?></a><?php endforeach; endif; endif; ?></nav>
-<?php foreach (['message','error'] as $key): if (session($key)): ?><p class="tickets-notice tickets-feedback <?= $key==='error'?'is-error':'is-success' ?>" role="<?= $key==='error'?'alert':'status' ?>"><?= esc(session($key)) ?></p><?php endif; endforeach ?>
-<?= $this->renderSection('content') ?></main></body></html>
+<link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-admin.css'),'attr') ?>">
+<script defer src="<?= esc(base_url('assets/js/tickets-events.js'),'attr') ?>"></script>
+<script defer src="<?= esc(base_url('assets/js/tickets-admin.js'),'attr') ?>"></script>
+</head><body class="tickets-page ars-admin">
+<a class="ars-skip" href="#contenido">Saltar al contenido</a>
+<div class="ars-shell">
+<aside class="ars-sidebar" id="ars-sidebar">
+<a class="ars-brand" href="<?= esc(site_url('tickets'),'attr') ?>"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="42" height="42" alt=""><span><strong>ARS Tickets</strong><small>Academia Ramón Sánchez</small></span></a>
+<nav aria-label="Navegación principal"><p class="ars-nav-label">Espacio de trabajo</p>
+<?php foreach($links as [$href,$label,$icon]): ?><?= view('app/tickets/components/nav_link',compact('href','label','icon','path')) ?><?php endforeach ?>
+<?php if($context): ?><p class="ars-nav-label">Evento actual</p><p class="ars-context-name"><?= esc($event['name']) ?></p><?php foreach($context as [$href,$label,$icon]): ?><?= view('app/tickets/components/nav_link',compact('href','label','icon','path')) ?><?php endforeach; endif ?>
+</nav><div class="ars-sidebar-bottom"><a href="<?= esc(url_to('logout'),'attr') ?>">Cerrar sesión</a></div></aside>
+<div class="ars-main-column"><header class="ars-topbar"><button class="ars-menu" type="button" aria-controls="ars-sidebar" aria-expanded="false" id="ars-menu">Menú</button><span class="ars-breadcrumb">ARS Tickets / <?= isset($event['id'])?'Evento':'Espacio de trabajo' ?></span><span class="ars-user"><?= esc($navUser->username??'Usuario') ?></span></header>
+<main id="contenido" class="ars-content">
+<?php foreach(['message','error'] as $key): if(session($key)): ?><p class="tickets-feedback <?= $key==='error'?'is-error':'is-success' ?>" role="<?= $key==='error'?'alert':'status' ?>"><?= esc(session($key)) ?></p><?php endif; endforeach ?>
+<?= $this->renderSection('content') ?>
+</main></div></div></body></html>

@@ -1,0 +1,3 @@
+# UI-PRO-001 — Administrative shell and event management
+
+Branch feature/ars-tickets-ui-ux based on validated functional branch. Shared layout, permission-aware navigation, status component, responsive list, client filtering of latest 100 events, separated creation, workspace, shared visual baseline for existing screens. Tailwind compiled asset loads if present; utilities used in event heading/grid, scoped CSS provides fallback and legacy compatibility. Run npm install and npm run css:build locally; compiled asset is ignored and must be built for deployment. No database changes. QA pending: desktop/mobile, menu, permissions, event creation/edit, search, status, CSRF, existing operations, print, CSS build. No runtime tests executed.

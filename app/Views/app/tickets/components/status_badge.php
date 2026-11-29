@@ -1,0 +1,1 @@
+<?php $map=['DRAFT'=>['Borrador','neutral'],'OPEN'=>['Abierto','green'],'CLOSED'=>['Cerrado','neutral'],'CANCELLED'=>['Cancelado','red']]; [$label,$tone]=$map[$status]??[$status,'neutral']; ?><span class="ars-status ars-status-<?= esc($tone,'attr') ?>"><?= esc($label) ?></span>
