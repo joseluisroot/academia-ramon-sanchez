@@ -9,7 +9,7 @@ final class TicketPreview extends BaseController
 {
     public function create(int $id): ResponseInterface
     {
-        $response=$this->response->setHeader('Cache-Control','no-store, private, max-age=0')->setHeader('X-Robots-Tag','noindex, nofollow')->setHeader('X-Content-Type-Options','nosniff');
+        $response=$this->response->setHeader('Cache-Control','no-store, private, max-age=0')->setHeader('X-Robots-Tag','noindex, nofollow')->setHeader('X-Content-Type-Options','nosniff')->setHeader('X-ARS-CSRF',csrf_hash());
         if (!TicketAvailability::enabled()) return $response->setStatusCode(404)->setBody('Página no disponible.');
         $user=auth()->user();
         if (!$user || !$user->inGroup('institutional_admin') || !$user->can('tickets.access') || !$user->can('tickets.print')) return $response->setStatusCode(403)->setBody('Acceso no autorizado.');
@@ -25,6 +25,8 @@ final class TicketPreview extends BaseController
             $cards=[];for($i=1;$i<=$count;$i++) $cards[]=['serial'=>$i];
             $pdf=(new TicketPdf())->render($event,$type,$cards,$format,true);
             return $response->setContentType('application/pdf')->setHeader('Content-Disposition','attachment; filename="ARS-muestra-'.$format.'.pdf"')->setBody($pdf);
+        } catch(\InvalidArgumentException $e) {
+            return $response->setStatusCode(422)->setContentType('text/plain')->setBody($e->getMessage());
         } catch(Throwable $e) {
             log_message('error', 'ARS Tickets PDF preview failed: {class} - {message} en {file}:{line}', [
                 'class'   => $e::class,

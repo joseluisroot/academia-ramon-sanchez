@@ -15,3 +15,15 @@
 @media(max-width:720px){.ars-admin .ars-point-create{grid-template-columns:1fr}.ars-admin .ars-point-create button{justify-self:start}.ars-point-row{grid-template-columns:42px minmax(0,1fr) auto;gap:10px;padding:12px}.ars-point-action{grid-column:2/-1;justify-items:start}.ars-point-action>[data-ars-operation-error]{max-width:100%}}@media(max-width:400px){.ars-point-row{grid-template-columns:36px minmax(0,1fr)}.ars-point-icon{width:36px;height:36px}.ars-point-row .ars-status{grid-column:2}.ars-point-action{grid-column:2}.ars-admin .ars-point-create button{width:100%}}
 
 .ars-attendance-time{font-size:12px;color:#64748b;margin:12px 0 0}.ars-admin [data-ars-attendance-refresh]{text-decoration:none}.ars-admin [data-ars-attendance-refresh][aria-disabled=true]{opacity:.65;cursor:wait}
+
+/* Ticket type registry */
+.ars-type-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.ars-type-id{display:block;color:#64748b}
+.ars-type-empty{padding:2rem;text-align:center;border:1px dashed #cbd5e1;border-radius:.75rem;margin-top:1rem}
+.ars-type-actions{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.ars-type-actions form{display:flex;gap:.4rem;flex-wrap:wrap;margin:0}
+.ars-type-actions button,.ars-type-heading button[data-type-close]{padding:.45rem .65rem;border:1px solid #cbd5e1;border-radius:.4rem;background:#fff;color:#071b49;font-size:.85rem;cursor:pointer}
+.ars-type-actions button.tickets-danger{color:#b91c1c}
+.ars-type-dialog{width:min(94vw,640px);max-height:88vh;overflow:auto;padding:1.25rem;border:1px solid #cbd5e1;border-radius:1rem;background:#fff;color:#071b49;box-shadow:0 24px 80px #071b4930;margin:auto}
+.ars-type-dialog::backdrop{background:#071b4970}
+.ars-type-dialog button:disabled{opacity:.5;cursor:not-allowed}

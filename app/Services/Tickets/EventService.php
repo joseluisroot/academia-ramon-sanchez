@@ -73,7 +73,9 @@ final class EventService
         $this->transaction(function () use ($id,$data,$actor) {
             $event=$this->locked($id);
             $seats=EventPolicy::seats($data['quota'],$data['adult_qty'],$data['student_qty']);
-            if ($event['status']!=='DRAFT' || $this->allocated($id)+$seats>(int)$event['capacity']) throw new InvalidArgumentException('Solo se configuran borradores; la cuota supera la capacidad o el evento no está en borrador.');
+            if ($event['status']!=='DRAFT') throw new InvalidArgumentException('Solo se agregan tipos en eventos en borrador.');
+            $available=(int)$event['capacity']-$this->allocated($id);
+            if($seats>$available) throw new InvalidArgumentException("Capacidad insuficiente: necesitas {$seats} espacios y tienes {$available} disponibles.");
             Templates\TemplateRegistry::load($event,$data);
             $data['event_id']=$id;
             if (!$this->db->table('ticket_types')->insert($data)) throw new RuntimeException('No se pudo crear el tipo.');
@@ -90,7 +92,8 @@ final class EventService
             Templates\TemplateRegistry::load($event,$data);
             $old=EventPolicy::seats((int)$type['quota'],(int)$type['adult_qty'],(int)$type['student_qty']);
             $new=EventPolicy::seats($data['quota'],$data['adult_qty'],$data['student_qty']);
-            if ($this->allocated($id)-$old+$new>(int)$event['capacity']) throw new InvalidArgumentException('La cuota supera la capacidad disponible.');
+            $available=(int)$event['capacity']-$this->allocated($id)+$old;
+            if($new>$available) throw new InvalidArgumentException("Capacidad insuficiente: necesitas {$new} espacios y tienes {$available} disponibles para este tipo.");
             if (!$this->db->table('ticket_types')->where('event_id',$id)->where('id',$typeId)->update($data)) throw new RuntimeException('No se pudo actualizar el tipo.');
             $this->audit($actor,$id,'tickets.type.update');
         });

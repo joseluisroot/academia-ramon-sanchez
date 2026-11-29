@@ -24,15 +24,7 @@ foreach($actions as [$suffix,$label,$icon]): ?>
 <section class="tickets-notice"><h2>Configuración</h2><p>Plantilla: <?= esc($event['print_template']) ?> · 4 × 6 / 12 × 18 pulgadas.</p>
 <?php if ($draft): ?><form data-ars-ajax="event" class="tickets-form ars-event-form" method="post" action="<?= esc($url,'attr') ?>"><?= csrf_field() ?><?= view('app/tickets/event_fields',['event'=>$event]) ?><button>Guardar cambios</button></form><?php endif ?>
 </section>
-<section class="tickets-notice"><h2>Tipos de entradas</h2>
-<?php foreach ($types as $type): ?>
-<article class="tickets-type"><h3><?= esc($type['name']) ?></h3><p>$<?= esc($type['price']) ?> · <?= esc((string)$type['quota']) ?> tarjetas · <?= esc((string)$type['adult_qty']) ?> adultos + <?= esc((string)$type['student_qty']) ?> alumnos por tarjeta</p><p>Diseño: <?= esc(\App\Services\Tickets\Templates\TemplateRegistry::options()[$type['graphic_template']??'standard']??'Desconocido') ?></p>
-<?php if ($draft): ?><details><summary>Editar tipo de entrada</summary><form data-ars-ajax="event" class="tickets-form" method="post" action="<?= esc($url.'/tipos/'.$type['id'],'attr') ?>"><?= csrf_field() ?><?= view('app/tickets/type_fields',['type'=>$type]) ?><button>Guardar tipo</button></form></details>
-<form data-ars-ajax="event" method="post" data-confirm="¿Eliminar este tipo de entrada?" action="<?= esc($url.'/tipos/'.$type['id'].'/eliminar','attr') ?>"><?= csrf_field() ?><button class="tickets-danger">Eliminar tipo</button></form><?php endif ?>
-</article>
-<?php endforeach ?>
-<?php if ($draft): ?><h3>Agregar tipo</h3><form data-ars-ajax="event" class="tickets-form" method="post" action="<?= esc($url.'/tipos','attr') ?>"><?= csrf_field() ?><?= view('app/tickets/type_fields',['type'=>[]]) ?><button>Agregar tipo</button></form><?php endif ?>
-</section>
+<?= view('app/tickets/components/type_registry',compact('event','types','summary','draft','url')) ?>
 <?php if ($event['status']==='OPEN'): ?><section class="tickets-notice"><h2>Cierre del evento</h2><a class="tickets-action" href="<?= esc($url.'/supervision','attr') ?>">Conciliación y cierre controlado</a></section><?php endif ?>
 <?php if ($draft): ?><section class="tickets-notice"><h2>Cambiar estado</h2><p>Al abrir el evento se bloquea la edición. Cerrar y cancelar son definitivos.</p><form data-ars-ajax="event" class="tickets-form" method="post" data-confirm="¿Confirmas el cambio de estado seleccionado?" action="<?= esc($url.'/estado','attr') ?>"><?= csrf_field() ?><label>Nuevo estado <select name="status"><option value="<?= $draft?'OPEN':'CLOSED' ?>"><?= $draft?'Abrir':'Cerrar' ?></option><option value="CANCELLED">Cancelar</option></select></label><label class="tickets-check"><input type="checkbox" name="confirmed" value="yes" required> Comprendo las consecuencias y confirmo el cambio.</label><button>Confirmar estado</button></form></section><?php endif ?>
 <?= $this->endSection() ?>

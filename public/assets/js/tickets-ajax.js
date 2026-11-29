@@ -58,6 +58,7 @@
      if(overlay){if(!window.Swal){notify.error('SweetAlert2 no disponible. Actualiza la página.');return;}timer=setTimeout(()=>{close=notify.loading(title,'Estamos procesando tu solicitud. No cierres esta ventana.');},300);}
      attempted=true;
      const res=await fetch(action,{method:'POST',body,credentials:'same-origin',cache:'no-store',headers:{Accept:kind?'application/pdf, application/json':'application/json','X-Requested-With':'XMLHttpRequest'}});
+     csrf(res.headers.get('X-ARS-CSRF'));
      const type=res.headers.get('content-type')||'';
      if(res.redirected)throw Error('Respuesta redirigida');
      if(kind&&res.ok&&type.includes('application/pdf')){
@@ -65,7 +66,7 @@
        if(committed)await refresh(endpoint);
        clearTimeout(timer);close();notify.success('PDF generado. Descarga iniciada.');return;
      }
-     if(kind==='preview'&&!res.ok){clearTimeout(timer);close();notify.error('No se pudo generar la muestra.');return;}
+     if(kind==='preview'&&!res.ok){clearTimeout(timer);close();const msg=res.status===422?await res.text():'No se pudo generar la muestra.';persistent(form,msg);notify.error(msg);return;}
      if(res.status===403||res.status===404||res.status===401){clearTimeout(timer);close();const msg=res.status===404?'La operación no está disponible. Verifica el evento y la ruta.':'La sesión o los permisos no permiten esta operación. Actualiza la página e inicia sesión si corresponde.';persistent(form,msg);notify.error(msg);return;}
      if(!type.includes('application/json'))throw Error('El servidor no devolvió una respuesta JSON válida (HTTP '+res.status+').');
      const data=await res.json();csrf(data.csrf);

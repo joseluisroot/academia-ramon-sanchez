@@ -7,3 +7,5 @@
 <output class="tickets-estimate" aria-live="polite"></output>
 <label>Diseño de tarjeta <select name="graphic_template"><?php foreach(\App\Services\Tickets\Templates\TemplateRegistry::options() as $key=>$label): ?><option value="<?= esc($key,'attr') ?>" <?= ($type['graphic_template']??'standard')===$key?'selected':'' ?>><?= esc($label) ?></option><?php endforeach ?></select></label>
 <p>La plantilla gráfica debe coincidir con los datos fijos del evento. Solo se cambia en borrador.</p>
+
+<p data-type-compatibility aria-live="polite" hidden></p>

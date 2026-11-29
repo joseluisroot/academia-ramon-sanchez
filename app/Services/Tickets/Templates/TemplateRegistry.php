@@ -27,9 +27,32 @@ final class TemplateRegistry
         $background=$dir.'background.png';
         $info=is_readable($background)?getimagesize($background):false;
         if(!$info||$info[2]!==IMAGETYPE_PNG||$info[0]*3!==$info[1]*2) throw new RuntimeException('Arte de plantilla inválido.');
-        $fixed=$config['fixed'];
-        $normalize=static fn(string $s):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$s)));
-        if($normalize($event['name'])!==$normalize($fixed['name']) || EventPolicy::local($event['starts_at'])!==$fixed['starts_at'] || $normalize($event['venue'])!==$normalize($fixed['venue']) || number_format((float)$type['price'],2,'.','')!==$fixed['price'] || (int)$type['adult_qty']!==$fixed['adult_qty'] || (int)$type['student_qty']!==$fixed['student_qty']) throw new InvalidArgumentException('Los datos de la gala no coinciden con el arte fijo: revisa nombre, fecha, hora, lugar, precio y beneficios.');
+        $errors=self::differences($event,$type,$config['fixed']);
+        if($errors) throw new InvalidArgumentException('Plantilla incompatible. '.implode(' | ',$errors));
         return ['config'=>$config,'background'=>$background,'fingerprint'=>hash('sha256',hash('sha256',$raw).hash_file('sha256',$background))];
+    }
+    public static function fixed(): array
+    {
+        $raw=file_get_contents(ROOTPATH.'resources/tickets/templates/gala-premios-2026/v1/template.json');
+        return json_decode($raw?:'',true,512,JSON_THROW_ON_ERROR)['fixed'];
+    }
+
+    public static function differences(array $event,array $type,array $fixed): array
+    {
+        $normalize=static fn(string $s):string=>mb_strtolower(trim(preg_replace('/\s+/u',' ',$s)));
+        $venue=static fn(string $s):string=>preg_replace('/^instalaciones de (la )?/u','',$normalize($s));
+        $local=EventPolicy::local($event['starts_at']);
+        $checks=[
+            ['Nombre',$event['name'],$fixed['name'],$normalize($event['name'])===$normalize($fixed['name'])],
+            ['Fecha',substr($local,0,10),substr($fixed['starts_at'],0,10),substr($local,0,10)===substr($fixed['starts_at'],0,10)],
+            ['Hora',substr($local,11),substr($fixed['starts_at'],11),substr($local,11)===substr($fixed['starts_at'],11)],
+            ['Lugar',$event['venue'],$fixed['venue'],$venue($event['venue'])===$venue($fixed['venue'])],
+            ['Precio',(string)$type['price'],$fixed['price'],number_format((float)$type['price'],2,'.','')===$fixed['price']],
+            ['Adultos',(string)$type['adult_qty'],(string)$fixed['adult_qty'],(int)$type['adult_qty']===$fixed['adult_qty']],
+            ['Alumnos',(string)$type['student_qty'],(string)$fixed['student_qty'],(int)$type['student_qty']===$fixed['student_qty']],
+        ];
+        $errors=[];
+        foreach($checks as [$label,$actual,$expected,$ok]) if(!$ok) $errors[]=$label.': registrado «'.$actual.'»; esperado «'.$expected.'».';
+        return $errors;
     }
 }

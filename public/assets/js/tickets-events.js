@@ -30,9 +30,37 @@ root.querySelectorAll('form').forEach(form => {
             const n=k=>Math.max(0,Number(field(k).value)||0);
             output.textContent='Personas: '+n('quota')*(n('adult_qty')+n('student_qty'))+' · Ingreso potencial: '+new Intl.NumberFormat('es-SV',{style:'currency',currency:'USD'}).format(n('quota')*n('price'));
         };
-        form.addEventListener('input',render);render();
+        const validate=()=>{
+            render();
+            if(!form.hasAttribute('data-type-capacity'))return;
+            const quota=Number(field('quota').value), adults=Number(field('adult_qty').value), students=Number(field('student_qty').value);
+            const required=quota*(adults+students), available=Number(form.dataset.typeCapacity);
+            const errors=[];
+            if(required>available)errors.push('Capacidad insuficiente: '+required+' requeridos, '+available+' disponibles.');
+            if(adults+students<1)errors.push('Debe incluir al menos una persona.');
+            const custom=field('graphic_template')?.value==='gala-premios-2026-v1';
+            if(custom){
+                errors.push(...JSON.parse(form.dataset.templateErrors||'[]'));
+                if(Number(field('price').value)!==10)errors.push('Precio esperado: $10.00.');
+                if(adults!==1)errors.push('Adultos esperados: 1.');
+                if(students!==1)errors.push('Alumnos esperados: 1.');
+            }
+            const status=form.querySelector('[data-type-compatibility]');
+            status.hidden=false;status.textContent=errors.length?errors.join(' | '):'Capacidad disponible: '+available+' personas. '+(custom?'Plantilla compatible.':'Diseño estándar.');
+            status.className='tickets-feedback '+(errors.length?'is-error':'is-success');
+            form.querySelector('button[type=submit]').disabled=errors.length>0;
+            field('quota').setCustomValidity(required>available?errors[0]:'');
+        };
+        form.addEventListener('input',validate);form.addEventListener('change',validate);validate();
     }
 });
 }
 initTicketForms();
 document.addEventListener('ars:content',e=>initTicketForms(e.detail.root));
+
+document.addEventListener('click',e=>{
+    const opener=e.target.closest('[data-type-open]');
+    if(opener){const dialog=document.getElementById(opener.dataset.typeOpen);if(dialog?.showModal)dialog.showModal();return;}
+    const closer=e.target.closest('[data-type-close]');
+    if(closer)closer.closest('dialog')?.close();
+});
