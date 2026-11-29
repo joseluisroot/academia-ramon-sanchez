@@ -17,3 +17,5 @@ Impresión confirmada: tarjeta vertical 4×6 pulgadas, pliego láser 12×18 pulg
 Prioridad revisada: TKT-003.2.1 gráfico pospuesto por decisión del usuario. Completar TKT-003.3, distribución, venta y validación con plantilla funcional; no aprobar producción hasta pruebas físicas y QA. 
 
 TKT-004 primer bloque comercial: distribución, venta, cortesía, devolución de no vendidos, liquidación y consulta visual; QA pendiente. TKT-005 incluirá consumo parcial autorizado por usuario, verificación separada de confirmación, escáner y código manual. TKT-003.3.1 QA visual pendiente; gráfico pospuesto.
+
+TKT-005 publicado para QA: control de acceso, consumos parciales, permisos por evento, puntos, auditoría y dashboard. Cámara nativa y adaptador jsQR; verificar dependencia local y teléfonos antes de producción.

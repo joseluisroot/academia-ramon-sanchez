@@ -1,0 +1,70 @@
+<?php
+declare(strict_types=1);
+namespace App\Controllers\App\Tickets;
+use App\Controllers\BaseController;
+use App\Services\Tickets\{AccessService,TicketAvailability};
+use CodeIgniter\HTTP\ResponseInterface;
+use InvalidArgumentException;
+use Throwable;
+final class Access extends BaseController
+{
+    private function admin():bool{return auth()->user()->inGroup('institutional_admin') && auth()->user()->can('events.manage');}
+    private function guard(int $id):?ResponseInterface
+    {
+        $this->response->setHeader('Cache-Control','no-store, private, max-age=0')->setHeader('X-Robots-Tag','noindex,nofollow');
+        if(!TicketAvailability::enabled())return $this->response->setStatusCode(404)->setBody('Página no disponible.');
+        $u=auth()->user();
+        if(!$u || !$u->can('tickets.access') || !$u->can('tickets.validate') || !(new AccessService(db_connect()))->authorized($id,(int)auth()->id(),$this->admin()))return $this->response->setStatusCode(403)->setBody('Acceso no autorizado.');
+        return null;
+    }
+    private function input(string $key,int $max=200):string
+    {
+        $v=$this->request->getPost($key)??'';
+        if(!is_string($v)||strlen($v)>$max)throw new InvalidArgumentException('Campo inválido.');
+        return trim($v);
+    }
+    private function number(string $key,int $min=0,int $max=2147483647):int
+    {
+        $v=filter_var($this->input($key,10),FILTER_VALIDATE_INT,['options'=>['min_range'=>$min,'max_range'=>$max]]);
+        if($v===false)throw new InvalidArgumentException('Cantidad o identificador inválido.');
+        return $v;
+    }
+    public function index(int $id):ResponseInterface
+    {
+        if($denied=$this->guard($id))return $denied;
+        $db=db_connect();$event=$db->table('events')->where('id',$id)->get()->getRowArray();
+        if(!$event)return $this->response->setStatusCode(404)->setBody('Evento inexistente.');
+        $admin=$this->admin();
+        $points=$db->table('event_access_points')->where('event_id',$id)->orderBy('name')->get()->getResultArray();
+        $operators=[];$candidates=[];$logs=[];$totals=[];$entitlements=[];
+        if($admin){
+            $operators=$db->table('event_users eu')->select('eu.user_id,eu.revoked_at,u.username')->join('users u','u.id=eu.user_id')->where(['eu.event_id'=>$id,'eu.capability'=>'tickets.validate'])->get()->getResultArray();
+            $candidates=$db->table('users u')->select('u.id,u.username')->join('auth_groups_users g','g.user_id=u.id')->where(['g.group'=>'ticket_operator','u.active'=>1,'u.deleted_at'=>null])->orderBy('u.username')->get()->getResultArray();
+            $logs=$db->table('ticket_scan_logs l')->select('l.id,l.operation,l.result,l.adult_qty,l.student_qty,l.created_at,t.serial_number,u.username,p.name AS point')->join('tickets t','t.id=l.ticket_id','left')->join('users u','u.id=l.operator_id')->join('event_access_points p','p.id=l.point_id')->where('l.event_id',$id)->orderBy('l.id','DESC')->limit(100)->get()->getResultArray();
+            $totals=$db->table('ticket_scan_logs')->select('SUM(adult_qty) AS adults,SUM(student_qty) AS students',false)->where(['event_id'=>$id,'result'=>'ADMITTED'])->get()->getRowArray();
+            $entitlements=$db->table('tickets t')->select('SUM(tt.adult_qty) AS adults,SUM(tt.student_qty) AS students,COUNT(*) AS cards',false)->join('ticket_types tt','tt.id=t.type_id')->join('ticket_sales s','s.ticket_id=t.id')->where('t.event_id',$id)->whereIn('t.status',['SOLD','REDEEMED'])->get()->getRowArray();
+        }
+        return $this->response->setBody(view('app/tickets/access',compact('event','admin','points','operators','candidates','logs','totals','entitlements')));
+    }
+    public function configure(int $id):ResponseInterface
+    {
+        if($denied=$this->guard($id))return $denied;
+        if(!$this->admin())return $this->response->setStatusCode(403)->setBody('Acceso no autorizado.');
+        $url=site_url('tickets/eventos/'.$id.'/acceso');
+        try{
+            $action=$this->input('action',20);
+            (new AccessService(db_connect()))->configure($id,(int)auth()->id(),$action,$action==='point'?0:$this->number('target',1),$this->input('name',100));
+            return redirect()->to($url)->with('message','Configuración guardada.');
+        }catch(InvalidArgumentException $e){return redirect()->to($url)->with('error',$e->getMessage());}
+        catch(Throwable $e){log_message('error','ARS access configuration failed: {class}',['class'=>$e::class]);return redirect()->to($url)->with('error','No se pudo guardar la configuración.');}
+    }
+    public function process(int $id):ResponseInterface
+    {
+        if($denied=$this->guard($id))return $denied;
+        try{
+            $result=(new AccessService(db_connect()))->process($id,(int)auth()->id(),$this->admin(),$this->number('point',1),$this->input('operation',12),$this->input('code'),$this->number('adults',0,100),$this->number('students',0,100),$this->input('request_id',32));
+            return $this->response->setJSON($result+['csrf'=>csrf_hash()]);
+        }catch(InvalidArgumentException $e){return $this->response->setStatusCode(422)->setJSON(['result'=>'ERROR','message'=>$e->getMessage(),'csrf'=>csrf_hash()]);}
+        catch(Throwable $e){log_message('error','ARS access failed: {class}',['class'=>$e::class]);return $this->response->setStatusCode(503)->setJSON(['result'=>'ERROR','message'=>'No se pudo confirmar la operación. No autorices el ingreso; reintenta la misma solicitud.','csrf'=>csrf_hash()]);}
+    }
+}

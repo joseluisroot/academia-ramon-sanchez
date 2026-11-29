@@ -53,6 +53,9 @@ $routes->group('tickets/eventos', ['filter' => ['session']], static function (Ro
     $routes->post('(:num)/tipos', 'App\\Tickets\\Events::addType/$1');
     $routes->post('(:num)/emision/lotes/(:num)/imprimir', 'App\\Tickets\\Printing::create/$1/$2');
     $routes->post('(:num)/emision/preview', 'App\\Tickets\\TicketPreview::create/$1');
+    $routes->get('(:num)/acceso', 'App\\Tickets\\Access::index/$1');
+    $routes->post('(:num)/acceso', 'App\\Tickets\\Access::process/$1');
+    $routes->post('(:num)/acceso/configurar', 'App\\Tickets\\Access::configure/$1');
     $routes->get('(:num)/ventas', 'App\\Tickets\\Commerce::index/$1');
     $routes->post('(:num)/ventas', 'App\\Tickets\\Commerce::mutate/$1');
     $routes->get('(:num)/emision', 'App\\Tickets\\Issuance::index/$1');

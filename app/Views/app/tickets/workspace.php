@@ -27,8 +27,9 @@
   <section class="tickets-notice" aria-label="Estado del sistema">
     <h2>Gestión de eventos</h2>
     <?php if ($canManageEvents): ?><p><a class="tickets-action" href="<?= esc(site_url('tickets/eventos'), 'attr') ?>">Administrar eventos</a></p><?php endif ?>
-    <p>La emisión de entradas y validación QR aún no están disponibles.</p>
-    <p>No se pueden emitir ni consumir entradas en este incremento.</p>
+    <h2>Control de acceso</h2>
+    <?php foreach($accessEvents as $event): ?><p><a class="tickets-action" href="<?= esc(site_url('tickets/eventos/'.$event['id'].'/acceso'),'attr') ?>"><?= esc($event['name']) ?> · Control de acceso</a></p><?php endforeach ?>
+    <?php if(!$accessEvents): ?><p>No hay eventos abiertos autorizados para tu cuenta.</p><?php endif ?>
   </section>
   <a href="<?= esc(site_url('/'), 'attr') ?>">Volver al sitio institucional</a>
 </main>

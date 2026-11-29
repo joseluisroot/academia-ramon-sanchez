@@ -117,7 +117,7 @@ class AuthGroups extends ShieldAuthGroups
         'board_member' => ['portal.access', 'treasury.report', 'content.draft'],
         'media_contributor' => ['portal.access', 'content.draft'],
         'guardian' => ['portal.access', 'family.athletes.view', 'billing.view-own', 'treasury.view-family'],
-        'ticket_operator' => ['tickets.access'],
+        'ticket_operator' => ['tickets.access','tickets.validate'],
         'technical_support' => ['portal.access', 'system.support'],
     ];
 }
