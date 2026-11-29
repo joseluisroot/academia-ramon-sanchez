@@ -2,11 +2,11 @@
 <?= $this->section('content') ?>
 <?php $url=site_url('tickets/eventos/'.$event['id']); ?>
 <p><a href="<?= esc($url,'attr') ?>">Volver al evento</a></p>
-<section class="tickets-hero"><span class="tickets-kicker">EMISIÓN · TKT-003.3.1</span><h1><?= esc($event['name']) ?></h1><p>Generación segura de lotes. Vista previa PDF sin credenciales válidas. Impresión oficial por lote o rango; venta e ingreso aún no están habilitados.</p></section>
+<section class="tickets-hero"><span class="tickets-kicker">EMISIÓN E IMPRESIÓN</span><h1><?= esc($event['name']) ?></h1><p>Generación segura de lotes. Vista previa PDF sin credenciales válidas. Impresión oficial por lote o rango. Las tarjetas deben activarse mediante venta o cortesía antes del ingreso.</p></section>
 <div class="tickets-metrics"><?php foreach ($types as $type): ?><div><small><?= esc($type['name']) ?></small><strong><?= esc((string)$type['available']) ?> disponibles</strong><p><?= esc((string)$type['issued']) ?> emitidas / <?= esc((string)$type['quota']) ?> cuota</p></div><?php endforeach ?></div>
 <section class="tickets-notice"><h2>Emitir lote</h2>
 <?php if (!$ready): ?><p role="alert">Configura la clave de emisión en el entorno privado antes de continuar.</p><?php elseif ($event['status']!=='OPEN'): ?><p>El evento debe estar abierto para emitir entradas.</p><?php elseif (!array_filter($types,static fn($t)=>$t['available']>0)): ?><p>No hay cuota disponible.</p><?php else: ?>
-<form class="tickets-form" method="post" action="<?= esc($url.'/emision','attr') ?>" data-confirm="¿Confirmas la emisión del lote? Los correlativos no se reutilizan.">
+<form class="tickets-form" method="post" action="<?= esc($url.'/emision','attr') ?>" data-confirm-title="Confirmar emisión de lote" data-confirm-text="Generar lote" data-confirm="¿Confirmas la emisión del lote? Los correlativos no se reutilizan.">
 <?= csrf_field() ?><input type="hidden" name="request_id" value="<?= esc($requestId,'attr') ?>">
 <label>Tipo de entrada <select name="type_id" required><?php foreach ($types as $type): if ($type['available']>0): ?><option value="<?= esc((string)$type['id'],'attr') ?>"><?= esc($type['name']) ?> — <?= esc((string)$type['available']) ?> disponibles</option><?php endif;endforeach ?></select></label>
 <label>Cantidad de tarjetas <input type="number" name="quantity" min="1" max="500" required></label>

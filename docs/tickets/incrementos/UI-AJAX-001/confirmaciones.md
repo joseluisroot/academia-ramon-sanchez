@@ -1,0 +1,3 @@
+# Confirmaciones institucionales
+
+Emisión, impresión/reimpresión y formularios administrativos con data-confirm comparten ARS.notify.confirm (SweetAlert2). Sin confirm nativo ni fallback a confirm del navegador. Si falta SweetAlert2 se bloquea la acción y se muestra una notificación de error. ARS Access conserva su confirmación explícita de un toque, sin modal. La emisión todavía usa POST tradicional y la impresión refresca después de descargar; conversión AJAX integral pendiente. QA: cancelar/confirmar emisión, impresión, reimpresión, doble clic, validación nativa de campos, dependencia ausente, permisos. No se ejecutó QA local.

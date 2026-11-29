@@ -37,17 +37,19 @@ root.querySelectorAll('form').forEach(form => {
         const notify=(message,error=false)=>{feedback.hidden=false;feedback.textContent=message;feedback.className='tickets-feedback '+(error?'is-error':'is-success');feedback.setAttribute('role',error?'alert':'status');};
         form.addEventListener('submit',async e=>{
             e.preventDefault();
-            if(button.disabled || !window.confirm(form.dataset.confirm))return;
-            button.disabled=true;notify('Generando PDF oficial…');
+            if(button.disabled)return;
+            button.disabled=true;
             try{
+                if(!window.ARS?.notify || !(await ARS.notify.confirm(form.dataset.confirm,{title:form.elements.namedItem('mode')?.value==='REPRINT'?'Confirmar reimpresión':'Confirmar impresión oficial',confirmText:'Generar PDF'})))return;
+                notify('Generando PDF oficial…');
                 const response=await fetch(form.action,{method:'POST',body:new FormData(form),credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/pdf, application/json'}});
                 const type=response.headers.get('content-type')||'';
                 if(type.includes('application/json')){
                     const data=await response.json();
                     if(data.csrf)document.querySelectorAll('input[type="hidden"]').forEach(input=>{if(input.name===form.dataset.csrfName)input.value=data.csrf;});
-                    notify(data.message||'Operación rechazada.',true);return;
+                    notify(data.message||'Operación rechazada.',true);window.ARS?.notify?.error(data.message||'Operación rechazada.');return;
                 }
-                if(!response.ok || !type.includes('application/pdf')){notify('No se recibió un PDF. Recarga la página para renovar la sesión y consulta el historial antes de reintentar.',true);return;}
+                if(!response.ok || !type.includes('application/pdf')){notify('No se recibió un PDF. Recarga la página para renovar la sesión y consulta el historial antes de reintentar.',true);window.ARS?.notify?.error('No se recibió un PDF. Consulta el historial antes de reintentar.');return;}
                 const blob=await response.blob(), url=URL.createObjectURL(blob), link=document.createElement('a');
                 const match=(response.headers.get('content-disposition')||'').match(/filename="([^"]+)"/);
                 link.href=url;link.download=match?match[1]:'ARS-oficial.pdf';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -55,7 +57,22 @@ root.querySelectorAll('form').forEach(form => {
             }catch(err){notify('No se pudo confirmar la respuesta. Recarga y consulta el historial antes de reintentar.',true);}
             finally{button.disabled=false;}
         });
-    }else if(form.dataset.confirm && !form.dataset.arsAjax)form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();});
+     }else if(form.dataset.confirm && !form.dataset.arsAjax){
+        let confirming=false,approved=false;
+        form.addEventListener('submit',async e=>{
+            if(approved){approved=false;return;}
+            e.preventDefault();
+            if(confirming)return;
+            confirming=true;
+            const submitter=e.submitter;
+            try{
+                if(!window.ARS?.notify || !(await ARS.notify.confirm(form.dataset.confirm,{title:form.dataset.confirmTitle,confirmText:form.dataset.confirmText,danger:form.dataset.confirmDanger==='true'})))return;
+                if(!form.reportValidity())return;
+                approved=true;
+                if(submitter)form.requestSubmit(submitter);else form.requestSubmit();
+            }finally{approved=false;confirming=false;}
+        });
+    }
 });
 }
 initTicketForms();
