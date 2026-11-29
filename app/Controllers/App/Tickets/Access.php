@@ -50,6 +50,13 @@ final class Access extends BaseController
             $totals=$db->table('ticket_scan_logs')->select('SUM(adult_qty) AS adults,SUM(student_qty) AS students',false)->where(['event_id'=>$id,'result'=>'ADMITTED'])->get()->getRowArray();
             $entitlements=$db->table('tickets t')->select('SUM(tt.adult_qty) AS adults,SUM(tt.student_qty) AS students,COUNT(*) AS cards',false)->join('ticket_types tt','tt.id=t.type_id')->join('ticket_sales s','s.ticket_id=t.id')->where('t.event_id',$id)->whereIn('t.status',['SOLD','REDEEMED'])->get()->getRowArray();
         }
+        if($this->request->isAJAX() && $this->request->getGet('partial')==='attendance'){
+            $url=site_url('tickets/eventos/'.$id.'/acceso');
+            return $this->response->setJSON([
+                'metrics'=>view('app/tickets/components/attendance_metrics',compact('url','totals','entitlements')),
+                'history'=>view('app/tickets/components/attendance_history',compact('logs')),
+            ]);
+        }
         return $this->response->setBody(view('app/tickets/access',compact('event','admin','points','operators','candidates','logs','totals','entitlements')));
     }
     public function scanner(int $id):ResponseInterface

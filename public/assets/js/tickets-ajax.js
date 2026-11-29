@@ -82,6 +82,31 @@
    }finally{clearTimeout(timer);close();unlock();busy=false;}
  },true);
  document.addEventListener('click',async e=>{
+   const attendance=e.target.closest('[data-ars-attendance-refresh]');
+   if(attendance){
+     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+     e.preventDefault();if(busy)return;busy=true;
+     const original=Array.from(attendance.childNodes),panel=document.getElementById('ars-attendance');
+     attendance.setAttribute('aria-disabled','true');panel?.setAttribute('aria-busy','true');
+     const spin=document.createElement('span');spin.className='ars-button-spinner';spin.setAttribute('aria-hidden','true');attendance.replaceChildren(spin,document.createTextNode(' Actualizando…'));
+     try{
+       const url=safe(attendance.href,/\/tickets\/eventos\/[1-9][0-9]*\/acceso\/?$/);url.searchParams.set('partial','attendance');
+       const res=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}});
+       if(!res.ok||res.redirected||!(res.headers.get('content-type')||'').includes('application/json'))throw Error('Consulta no disponible');
+       const data=await res.json();
+       const replacements=[['ars-attendance',data.metrics],['ars-attendance-history',data.history]].map(([id,html])=>{
+         if(typeof html!=='string')throw Error('Respuesta incompleta');
+         const next=new DOMParser().parseFromString(html,'text/html').getElementById(id),current=document.getElementById(id);
+         if(!next||!current)throw Error('Sección no disponible');next.querySelectorAll('script').forEach(el=>el.remove());return [current,next];
+       });
+       replacements.forEach(([current,next])=>current.replaceWith(next));
+       document.dispatchEvent(new CustomEvent('ars:content',{detail:{root:document.getElementById('ars-attendance-history')}}));
+       document.querySelector('[data-ars-attendance-refresh]')?.focus({preventScroll:true});
+       notify.success('Asistencia actualizada.');
+     }catch(err){notify.error('No se pudo actualizar la asistencia. Se conservan los últimos datos disponibles. Verifica la conexión o la sesión.');}
+     finally{attendance.replaceChildren(...original);attendance.removeAttribute('aria-disabled');panel?.removeAttribute('aria-busy');busy=false;}
+     return;
+   }
    const print=e.target.closest('#ars-report-print');if(print){if(!busy)window.print();return;}
    const a=e.target.closest('[data-ars-export]');if(!a)return;e.preventDefault();if(busy)return;busy=true;
    let close=()=>{},timer;

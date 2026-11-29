@@ -1,0 +1,3 @@
+# Actualización parcial de asistencia
+
+GET de la ruta de acceso existente con partial=attendance y X-Requested-With. El guard administrativo existente se conserva. Respuesta JSON con dos fragmentos HTML renderizados en servidor; reemplaza indicadores e historial únicamente. No modifica datos ni formularios de configuración. Comparte bloqueo de solicitudes administrativas; conserva bloqueo por mutación incierta. Historial conserva límite de 100 y reinicia búsqueda/paginación al refrescar. Sin migraciones. QA local pendiente: ingreso desde otro dispositivo, actualización, fallo de red, doble clic, conservación de formularios, paginación.
