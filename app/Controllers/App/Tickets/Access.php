@@ -9,6 +9,11 @@ use Throwable;
 final class Access extends BaseController
 {
     private function admin():bool{return auth()->user()->inGroup('institutional_admin') && auth()->user()->can('events.manage');}
+    private function mutationResult(string $url,string $message,int $status):ResponseInterface
+    {
+        if($this->request->isAJAX())return $this->response->setStatusCode($status)->setHeader('Cache-Control','no-store, private')->setJSON(['ok'=>$status===200,'message'=>$message,'url'=>$url,'csrf'=>csrf_hash()]);
+        return redirect()->to($url)->with($status===200?'message':'error',$message)->setHeader('Cache-Control','no-store, private');
+    }
     private function guard(int $id):?ResponseInterface
     {
         $this->response->setHeader('Cache-Control','no-store, private, max-age=0')->setHeader('X-Robots-Tag','noindex,nofollow');
@@ -65,9 +70,9 @@ final class Access extends BaseController
         try{
             $action=$this->input('action',20);
             (new AccessService(db_connect()))->configure($id,(int)auth()->id(),$action,$action==='point'?0:$this->number('target',1),$this->input('name',100));
-            return redirect()->to($url)->with('message','Configuración guardada.');
-        }catch(InvalidArgumentException $e){return redirect()->to($url)->with('error',$e->getMessage());}
-        catch(Throwable $e){log_message('error','ARS access configuration failed: {class}',['class'=>$e::class]);return redirect()->to($url)->with('error','No se pudo guardar la configuración.');}
+            return $this->mutationResult($url,'Configuración guardada.',200);
+        }catch(InvalidArgumentException $e){return $this->mutationResult($url,$e->getMessage(),422);}
+        catch(Throwable $e){log_message('error','ARS access configuration failed: {class}',['class'=>$e::class]);return $this->mutationResult($url,'No se pudo guardar la configuración.',503);}
     }
     public function process(int $id):ResponseInterface
     {

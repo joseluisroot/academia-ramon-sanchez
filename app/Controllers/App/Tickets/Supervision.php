@@ -8,6 +8,11 @@ use InvalidArgumentException;
 use Throwable;
 final class Supervision extends BaseController
 {
+    private function mutationResult(string $url,string $message,int $status):ResponseInterface
+    {
+        if($this->request->isAJAX())return $this->response->setStatusCode($status)->setHeader('Cache-Control','no-store, private')->setJSON(['ok'=>$status===200,'message'=>$message,'url'=>$url,'csrf'=>csrf_hash()]);
+        return redirect()->to($url)->with($status===200?'message':'error',$message)->setHeader('Cache-Control','no-store, private');
+    }
     private function guard():?ResponseInterface
     {
         $this->response->setHeader('Cache-Control','no-store, private, max-age=0')->setHeader('X-Robots-Tag','noindex,nofollow');
@@ -37,9 +42,9 @@ final class Supervision extends BaseController
             if(!is_string($action)||!is_string($note)||!is_string($ref)||!is_string($target)||!ctype_digit($target)||strlen($target)>10||$this->request->getPost('confirmed')!=='yes')throw new InvalidArgumentException('Completa y confirma los datos.');
             if($action==='cancel'&&!auth()->user()->can('tickets.cancel'))throw new InvalidArgumentException('No tienes permiso para anular.');
             (new SupervisionService(db_connect()))->execute($id,(int)auth()->id(),$action,(int)$target,trim($note),trim($ref));
-            return redirect()->to($url)->with('message','Operación registrada.');
-        }catch(InvalidArgumentException $ex){return redirect()->to($url)->with('error',$ex->getMessage());}
-        catch(Throwable $ex){log_message('error','ARS supervision failed: {class}',['class'=>$ex::class]);return redirect()->to($url)->with('error','No se pudo registrar la operación. Consulta el historial antes de reintentar.');}
+            return $this->mutationResult($url,'Operación registrada.',200);
+        }catch(InvalidArgumentException $ex){return $this->mutationResult($url,$ex->getMessage(),422);}
+        catch(Throwable $ex){log_message('error','ARS supervision failed: {class}',['class'=>$ex::class]);return $this->mutationResult($url,'No se pudo registrar la operación. Consulta el historial antes de reintentar.',503);}
     }
     public function export(int $id):ResponseInterface
     {

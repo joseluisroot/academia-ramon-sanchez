@@ -8,6 +8,11 @@ use InvalidArgumentException;
 use Throwable;
 final class Commerce extends BaseController
 {
+    private function mutationResult(string $url,string $message,int $status):ResponseInterface
+    {
+        if($this->request->isAJAX())return $this->response->setStatusCode($status)->setHeader('Cache-Control','no-store, private')->setJSON(['ok'=>$status===200,'message'=>$message,'url'=>$url,'csrf'=>csrf_hash()]);
+        return redirect()->to($url)->with($status===200?'message':'error',$message)->setHeader('Cache-Control','no-store, private');
+    }
     private function guard():?ResponseInterface
     {
         $this->response->setHeader('Cache-Control','no-store, private')->setHeader('X-Robots-Tag','noindex, nofollow');
@@ -64,8 +69,8 @@ final class Commerce extends BaseController
             if($action==='sale' && !in_array($data['method'],['CASH','TRANSFER','OTHER'],true))throw new InvalidArgumentException('Forma de pago inválida.');
             if($action==='courtesy' && !auth()->user()->can('tickets.supervise'))throw new InvalidArgumentException('No tienes autorización para cortesías.');
             $message=(new CommerceService(db_connect()))->execute($id,(int)auth()->id(),$action,$data,$request);
-            return redirect()->to($url)->with('message',$message)->setHeader('Cache-Control','no-store, private');
-        }catch(InvalidArgumentException $e){return redirect()->to($url)->with('error',$e->getMessage())->setHeader('Cache-Control','no-store, private');}
-        catch(Throwable $e){log_message('error','ARS Tickets commerce failed: {class}',['class'=>$e::class]);return redirect()->to($url)->with('error','No se pudo registrar. Consulta los estados y el historial antes de reintentar.')->setHeader('Cache-Control','no-store, private');}
+            return $this->mutationResult($url,$message,200);
+        }catch(InvalidArgumentException $e){return $this->mutationResult($url,$e->getMessage(),422);}
+        catch(Throwable $e){log_message('error','ARS Tickets commerce failed: {class}',['class'=>$e::class]);return $this->mutationResult($url,'No se pudo registrar. Consulta los estados y el historial antes de reintentar.',503);}
     }
 }

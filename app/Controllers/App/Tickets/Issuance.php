@@ -8,6 +8,11 @@ use InvalidArgumentException;
 use Throwable;
 final class Issuance extends BaseController
 {
+    private function mutationResult(string $url,string $message,int $status):ResponseInterface
+    {
+        if($this->request->isAJAX())return $this->response->setStatusCode($status)->setHeader('Cache-Control','no-store, private')->setJSON(['ok'=>$status===200,'message'=>$message,'url'=>$url,'csrf'=>csrf_hash()]);
+        return redirect()->to($url)->with($status===200?'message':'error',$message)->setHeader('Cache-Control','no-store, private');
+    }
     private function guard(): ?ResponseInterface
     {
         $this->response->setHeader('Cache-Control','no-store, private, max-age=0')->setHeader('X-Robots-Tag','noindex, nofollow');
@@ -51,12 +56,12 @@ final class Issuance extends BaseController
             if (!$type || !$quantity || !is_string($request) || $this->request->getPost('confirmed')!=='yes') throw new InvalidArgumentException('Completa y confirma la solicitud.');
             $service=new IssuanceService(db_connect(),new TicketSecrets((string)env('ARS_TICKETS_KEY','')));
             $batch=$service->issue($id,$type,$quantity,(int)auth()->id(),$request);
-            return redirect()->to($url)->with('message','Lote #'.$batch.' registrado.')->setHeader('Cache-Control','no-store, private');
+            return $this->mutationResult($url,'Lote #'.$batch.' registrado.',200);
         } catch (InvalidArgumentException $e) {
-            return redirect()->to($url)->with('error',$e->getMessage())->setHeader('Cache-Control','no-store, private');
+            return $this->mutationResult($url,$e->getMessage(),422);
         } catch (Throwable $e) {
             log_message('error','ARS Tickets issuance failed: {class}',['class'=>$e::class]);
-            return redirect()->to($url)->with('error','No se pudo emitir. Verifica configuración y base de datos.')->setHeader('Cache-Control','no-store, private');
+            return $this->mutationResult($url,'No se pudo emitir. Verifica configuración y base de datos.',503);
         }
     }
 }

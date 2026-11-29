@@ -1,54 +1,87 @@
 'use strict';
 (()=>{
  if(!window.fetch||!window.FormData||!window.DOMParser||!window.ARS?.notify)return;
- let busy=false;
- const notify=ARS.notify;
- const localUrl=value=>{const u=new URL(value,location.href);if(u.origin!==location.origin||!/^\/tickets\/eventos(?:\/[1-9][0-9]*)?\/?$/.test(u.pathname))throw Error('Ruta no válida');return u;};
- const updateCsrf=value=>{if(!value)return;const name=document.getElementById('contenido')?.dataset.csrfName;document.querySelectorAll('input[type=hidden]').forEach(i=>{if(i.name===name)i.value=value;});};
+ const notify=ARS.notify;let busy=false,uncertain=false;
+ const safe=(value,pattern)=>{const u=new URL(value,location.href);if(u.origin!==location.origin||!pattern.test(u.pathname))throw Error('Ruta inválida');return u;};
+ const viewPattern=/\/tickets\/eventos(?:\/[1-9][0-9]*(?:\/(?:emision|ventas|supervision|acceso))?)?\/?$/;
+ const actionPattern=/\/tickets\/eventos(?:\/[1-9][0-9]*(?:\/(?:tipos(?:\/[1-9][0-9]*(?:\/eliminar)?)?|estado|emision(?:\/preview|\/lotes\/[1-9][0-9]*\/imprimir)?|ventas|supervision|acceso\/configurar))?)?\/?$/;
+ const csrf=value=>{if(value){const name=document.getElementById('contenido')?.dataset.csrfName;document.querySelectorAll('input[type=hidden]').forEach(i=>{if(i.name===name)i.value=value;});}};
  async function refresh(url){
    const res=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'text/html'}});
    if(!res.ok||res.redirected)throw Error('Vista no disponible');
-   const doc=new DOMParser().parseFromString(await res.text(),'text/html');
-   const next=doc.querySelector('#contenido'),current=document.querySelector('#contenido');
+   const doc=new DOMParser().parseFromString(await res.text(),'text/html'),next=doc.querySelector('#contenido'),current=document.querySelector('#contenido');
    if(!next||!current||!doc.querySelector('.ars-admin'))throw Error('Vista inválida');
-   // Only refresh the current events screen. Never inject arbitrary response scripts.
    next.querySelectorAll('script').forEach(s=>s.remove());
-   current.replaceChildren(...Array.from(next.childNodes));
-   current.dataset.csrfName=next.dataset.csrfName||current.dataset.csrfName;
+   current.replaceChildren(...next.childNodes);current.dataset.csrfName=next.dataset.csrfName;
    document.dispatchEvent(new CustomEvent('ars:content',{detail:{root:current}}));
  }
+ function download(blob,response,fallback){
+   const match=(response.headers.get('content-disposition')||'').match(/filename="([^"]+)"/);
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=match?match[1]:fallback;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }
+ function context(form){
+   const action=form.elements.namedItem('action')?.value, kind=form.dataset.downloadKind, path=new URL(form.action).pathname;
+   const titles={assign:'Distribuyendo tarjetas',close:'Cerrando evento',sale:'Registrando ventas',courtesy:'Registrando cortesías',return:'Devolviendo tarjetas'};
+   const bulk=Number(form.elements.namedItem('last')?.value)-Number(form.elements.namedItem('first')?.value)+1>1;
+   if(kind)return [kind==='preview'?'Preparando muestra':'Preparando tus tarjetas',true];
+   if(path.endsWith('/emision'))return ['Emitiendo tarjetas',true];
+   if(path.endsWith('/estado'))return ['Actualizando estado del evento',true];
+   if(action==='assign'||action==='close'||(['sale','courtesy','return'].includes(action)&&bulk))return [titles[action],true];
+   return [titles[action]||'Guardando cambios',false];
+ }
+ function lock(button,form,title){
+   const original=button?Array.from(button.childNodes):[];if(button){button.disabled=true;const spin=document.createElement('span');spin.className='ars-button-spinner';spin.setAttribute('aria-hidden','true');button.replaceChildren(spin,document.createTextNode(' '+title+'…'));}
+   form?.setAttribute('aria-busy','true');return ()=>{form?.removeAttribute('aria-busy');if(button){button.replaceChildren(...original);button.disabled=false;}};
+ }
+ function persistent(form,message){
+   const node=document.createElement('p');node.className='tickets-feedback is-error';node.setAttribute('role','alert');node.textContent=message;
+   if(uncertain){const a=document.createElement('a');a.href=location.href;a.textContent=' Actualizar y consultar registros';node.append(a);}
+   (form||document.getElementById('contenido')).prepend(node);
+ }
  document.addEventListener('submit',async e=>{
-   const form=e.target;if(!(form instanceof HTMLFormElement)||form.dataset.arsAjax!=='event')return;
-   e.preventDefault();if(busy||form.dataset.arsUncertain)return;busy=true;
-   const button=e.submitter||form.querySelector('button[type=submit],button:not([type])');
-   let attempted=false,confirmed=false;
-   const status=document.createElement('p');status.className='ars-ajax-status';status.setAttribute('role','status');status.hidden=true;form.append(status);
-   const message=(text,error=false)=>{status.hidden=false;status.textContent=text;status.classList.toggle('is-error',error);};
+   const form=e.target;if(!(form instanceof HTMLFormElement)||!form.dataset.arsAjax)return;
+   e.preventDefault();if(busy||uncertain)return;busy=true;
+   let unlock=()=>{},close=()=>{},timer,attempted=false,committed=false;
+   const kind=form.dataset.downloadKind,button=e.submitter||form.querySelector('button[type=submit],button:not([type])');
    try{
-     if(form.dataset.confirm&&!(await notify.confirm(form.dataset.confirm)))return;
-     const endpoint=localUrl(location.href); // current GET view
-     const action=new URL(form.action,location.href);if(action.origin!==location.origin||!/^\/tickets\/eventos(?:\/|$)/.test(action.pathname))throw Error('Destino inválido');
+     const endpoint=safe(location.href,viewPattern),action=safe(form.action,actionPattern);
+     const op=form.elements.namedItem('action')?.value;
+     const extra={revoke:'¿Revocar la autorización de este operador?',disable_point:'¿Deshabilitar este puesto de acceso?'};
+     const question=form.dataset.confirm||extra[op];
+     if(question&&!(await notify.confirm(question,{title:form.dataset.confirmTitle||(kind==='official'?'Confirmar impresión oficial':undefined),confirmText:form.dataset.confirmText||(kind==='official'?'Generar PDF':undefined),danger:['cancel','close','revoke','disable_point'].includes(op)})))return;
+     if(!form.reportValidity())return;
      const body=new FormData(form);if(e.submitter?.name)body.append(e.submitter.name,e.submitter.value);
-     if(button)button.disabled=true;form.setAttribute('aria-busy','true');message('Procesando solicitud…');attempted=true;
-     const response=await fetch(action,{method:'POST',body,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}});
-     if(response.redirected||!(response.headers.get('content-type')||'').includes('application/json'))throw Error('Respuesta no confirmada');
-     const data=await response.json();updateCsrf(data.csrf);
-     if(response.status===422&&data.ok===false){message(data.message,true);notify.error(data.message);return;}
-     if(!response.ok||data.ok!==true)throw Error('Respuesta no confirmada');
-     confirmed=true;
-     const target=localUrl(data.url);await refresh(endpoint);
-     notify.success(data.message||'Cambios guardados.');
-     if(target.pathname!==endpoint.pathname){
-       const link=document.createElement('a');link.href=target.href;link.className='ars-text-action';link.textContent='Abrir evento creado';
-       const notice=document.createElement('p');notice.className='tickets-feedback is-success';notice.textContent='Evento creado correctamente. ';notice.append(link);document.getElementById('contenido').prepend(notice);
+     const [title,overlay]=context(form);unlock=lock(button,form,title);
+     if(overlay){if(!window.Swal){notify.error('SweetAlert2 no disponible. Actualiza la página.');return;}timer=setTimeout(()=>{close=notify.loading(title,'Estamos procesando tu solicitud. No cierres esta ventana.');},300);}
+     attempted=true;
+     const res=await fetch(action,{method:'POST',body,credentials:'same-origin',cache:'no-store',headers:{Accept:kind?'application/pdf, application/json':'application/json','X-Requested-With':'XMLHttpRequest'}});
+     const type=res.headers.get('content-type')||'';
+     if(res.redirected)throw Error('Respuesta redirigida');
+     if(kind&&res.ok&&type.includes('application/pdf')){
+       const blob=await res.blob();committed=kind==='official';download(blob,res,'ARS-tarjetas.pdf');
+       if(committed)await refresh(endpoint);
+       clearTimeout(timer);close();notify.success('PDF generado. Descarga iniciada.');return;
      }
+     if(kind==='preview'&&!res.ok){clearTimeout(timer);close();notify.error('No se pudo generar la muestra.');return;}
+     if(!type.includes('application/json'))throw Error('Respuesta no confirmada');
+     const data=await res.json();csrf(data.csrf);
+     if(res.status===422){clearTimeout(timer);close();persistent(form,data.message||'Verifica los datos.');notify.error(data.message||'Verifica los datos.');return;}
+     if(!res.ok||data.ok!==true)throw Error('Respuesta no confirmada');
+     committed=true;const target=safe(data.url,viewPattern);await refresh(endpoint);
+     clearTimeout(timer);close();notify.success(data.message||'Cambios guardados.');
+     if(target.pathname!==endpoint.pathname){const a=document.createElement('a');a.href=target.href;a.textContent='Abrir evento creado';const notice=document.createElement('p');notice.className='tickets-feedback is-success';notice.append('Evento creado correctamente. ',a);document.getElementById('contenido').prepend(notice);}
    }catch(err){
-     const text=confirmed?'La operación se guardó, pero no se pudo actualizar la vista. Actualiza la página antes de continuar.':attempted?'No se pudo confirmar la operación. Consulta los registros antes de reintentar.':'No se pudo iniciar la operación.';
-     message(text,true);notify.error(text);
-     if(attempted){form.dataset.arsUncertain='true';const link=document.createElement('a');link.href=location.href;link.textContent=' Actualizar y consultar registros';status.append(link);}
-   }finally{
-     busy=false;form.removeAttribute('aria-busy');if(button&&!form.dataset.arsUncertain)button.disabled=false;if(status.hidden)status.remove();
-   }
+     clearTimeout(timer);close();uncertain=attempted&&kind!=='preview';
+     const msg=committed?'La operación fue registrada, pero no se pudo actualizar la vista. Consulta el historial.':attempted?'No se pudo confirmar la respuesta. Consulta los registros antes de reintentar.':'No se pudo iniciar la operación.';
+     persistent(form.isConnected?form:null,msg);notify.error(msg);
+   }finally{clearTimeout(timer);close();unlock();busy=false;}
  },true);
- document.addEventListener('submit',e=>{if(e.target.dataset?.arsUncertain){e.preventDefault();e.stopImmediatePropagation();}},true);
+ document.addEventListener('click',async e=>{
+   const print=e.target.closest('#ars-report-print');if(print){if(!busy)window.print();return;}
+   const a=e.target.closest('[data-ars-export]');if(!a)return;e.preventDefault();if(busy)return;busy=true;
+   let close=()=>{},timer;
+   try{const url=safe(a.href,/\/tickets\/eventos\/[1-9][0-9]*\/supervision\/exportar$/);if(!window.Swal){notify.error('SweetAlert2 no disponible.');return;}timer=setTimeout(()=>{close=notify.loading('Generando reporte','Estamos consolidando los datos solicitados.');},300);
+   const res=await fetch(url,{credentials:'same-origin',cache:'no-store'});if(!res.ok||res.redirected||!(res.headers.get('content-type')||'').includes('text/csv'))throw Error('Reporte inválido');download(await res.blob(),res,'ARS-reporte.csv');clearTimeout(timer);close();notify.success('Reporte generado. Descarga iniciada.');
+   }catch(err){clearTimeout(timer);close();notify.error('No se pudo descargar el reporte.');}finally{clearTimeout(timer);close();busy=false;}
+ });
 })();

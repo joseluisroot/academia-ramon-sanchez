@@ -32,53 +32,6 @@ root.querySelectorAll('form').forEach(form => {
         };
         form.addEventListener('input',render);render();
     }
-    if(form.dataset.ticketPrint && window.fetch && window.URL && URL.createObjectURL){
-        const feedback=form.querySelector('.tickets-feedback'), button=form.querySelector('button[type="submit"],button');
-        const notify=(message,error=false)=>{feedback.hidden=false;feedback.textContent=message;feedback.className='tickets-feedback '+(error?'is-error':'is-success');feedback.setAttribute('role',error?'alert':'status');};
-        form.addEventListener('submit',async e=>{
-            e.preventDefault();
-            if(button.disabled)return;
-            button.disabled=true;
-            let closeLoader=()=>{};
-            try{
-                if(!window.ARS?.notify || !(await ARS.notify.confirm(form.dataset.confirm,{title:form.elements.namedItem('mode')?.value==='REPRINT'?'Confirmar reimpresión':'Confirmar impresión oficial',confirmText:'Generar PDF'})))return;
-                if(!form.reportValidity())return;
-                closeLoader=ARS.notify.loading('Preparando tus tarjetas','Estamos generando el PDF oficial con los códigos QR y el formato seleccionado. No cierres esta ventana.');
-                form.setAttribute('aria-busy','true');
-                feedback.hidden=true;
-                const response=await fetch(form.action,{method:'POST',body:new FormData(form),credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/pdf, application/json'}});
-                const type=response.headers.get('content-type')||'';
-                if(type.includes('application/json')){
-                    const data=await response.json();
-                    if(data.csrf)document.querySelectorAll('input[type="hidden"]').forEach(input=>{if(input.name===form.dataset.csrfName)input.value=data.csrf;});
-                    closeLoader();notify(data.message||'Operación rechazada.',true);window.ARS?.notify?.error(data.message||'Operación rechazada.');return;
-                }
-                if(!response.ok || !type.includes('application/pdf')){closeLoader();notify('No se recibió un PDF. Recarga la página para renovar la sesión y consulta el historial antes de reintentar.',true);window.ARS?.notify?.error('No se recibió un PDF. Consulta el historial antes de reintentar.');return;}
-                const blob=await response.blob(), url=URL.createObjectURL(blob), link=document.createElement('a');
-                const match=(response.headers.get('content-disposition')||'').match(/filename="([^"]+)"/);
-                link.href=url;link.download=match?match[1]:'ARS-oficial.pdf';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-                closeLoader();
-                notify('PDF generado. Descarga iniciada.');
-                window.location.reload();
-            }catch(err){closeLoader();notify('No se pudo confirmar la respuesta. Recarga y consulta el historial antes de reintentar.',true);window.ARS?.notify?.error('No se pudo confirmar la respuesta. Consulta el historial antes de reintentar.');}
-            finally{closeLoader();form.removeAttribute('aria-busy');button.disabled=false;}
-        });
-     }else if(form.dataset.confirm && !form.dataset.arsAjax){
-        let confirming=false,approved=false;
-        form.addEventListener('submit',async e=>{
-            if(approved){approved=false;return;}
-            e.preventDefault();
-            if(confirming)return;
-            confirming=true;
-            const submitter=e.submitter;
-            try{
-                if(!window.ARS?.notify || !(await ARS.notify.confirm(form.dataset.confirm,{title:form.dataset.confirmTitle,confirmText:form.dataset.confirmText,danger:form.dataset.confirmDanger==='true'})))return;
-                if(!form.reportValidity())return;
-                approved=true;
-                if(submitter)form.requestSubmit(submitter);else form.requestSubmit();
-            }finally{approved=false;confirming=false;}
-        });
-    }
 });
 }
 initTicketForms();
