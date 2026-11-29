@@ -134,3 +134,7 @@ _modules/*
 /public/assets/vendor/sweetalert2/
 
 /public/assets/vendor/fontawesome/
+
+# ARS Tickets - local PDF testing
+/test-tcpdf.php
+/test-tcpdf.pdf

@@ -26,8 +26,16 @@ final class TicketPreview extends BaseController
             $pdf=(new TicketPdf())->render($event,$type,$cards,$format,true);
             return $response->setContentType('application/pdf')->setHeader('Content-Disposition','attachment; filename="ARS-muestra-'.$format.'.pdf"')->setBody($pdf);
         } catch(Throwable $e) {
-            log_message('error','ARS Tickets PDF preview failed: {class}',['class'=>$e::class]);
-            return $response->setStatusCode(503)->setBody('No se pudo generar la muestra. Verifica TCPDF y el escudo oficial.');
+            log_message('error', 'ARS Tickets PDF preview failed: {class} - {message} en {file}:{line}', [
+                'class'   => $e::class,
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+            ]);
+
+            return $response
+                ->setStatusCode(503)
+                ->setBody('No se pudo generar la muestra. Verifica TCPDF y el escudo oficial.');
         }
     }
 }
