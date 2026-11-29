@@ -1,0 +1,3 @@
+# QA — Recovery of migration 000019
+
+MySQL reported duplicate key name `event_id` on ticket_event_closures. The unique key replaces the redundant non-unique index. Existing tables are preserved and checked for expected column names, primary key, unique constraints and foreign key targets before proceeding. This is a targeted recovery check, not a full schema equivalence check. Back up before running `php spark migrate --all`; inspect any schema mismatch rather than dropping tables. Verify all three tables and migration status; verify unique event_id on closures. CLI error views restored. Runtime validation pending on local MySQL.
