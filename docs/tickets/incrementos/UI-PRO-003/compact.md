@@ -1,0 +1,3 @@
+# UI-PRO-003.1 — Compact reader
+
+Compact header, session counter and sound icon; camera/manual panel shown only in scan mode; result and explicit confirmation in separate state; sticky action area, safe-area spacing, shortened result without duplicated success text. Camera stream retained while detection paused. Pending request prevents next/confirmation; retry keeps request ID. Session count counts a recovered admission once per request in the current page. No new routes or migrations. PWA not implemented. Local device QA pending including hidden video behavior on iOS, partial admission, manual input, same QR, cancellation, network recovery, small screens and orientation. No branch consolidation yet.
