@@ -6,15 +6,21 @@ $draft=$event['status']==='DRAFT';
 $summary=\App\Services\Tickets\EventPolicy::summary((int)$event['capacity'],$types);
 $statuses=['DRAFT'=>'Borrador','OPEN'=>'Abierto','CLOSED'=>'Cerrado','CANCELLED'=>'Cancelado'];
 ?>
-<section class="tickets-hero"><span class="tickets-kicker">GESTIÓN DE EVENTOS</span><h1><?= esc($event['name']) ?></h1><p><?= esc($event['venue']) ?> · <?= esc(\App\Services\Tickets\EventPolicy::local($event['starts_at'])) ?> · <?= view('app/tickets/components/status_badge',['status'=>$event['status']]) ?></p></section>
+<section class="tickets-hero"><span class="tickets-kicker">GESTIÓN DE EVENTOS</span><h1><?= esc($event['name']) ?></h1><p><?= esc($event['venue']) ?> · <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($event['starts_at']))) ?> · <?= view('app/tickets/components/status_badge',['status'=>$event['status']]) ?></p></section>
 <div class="tickets-metrics">
 <?php foreach (['Capacidad total'=>$event['capacity'],'Personas asignadas'=>$summary['assigned'],'Personas disponibles'=>$summary['available'],'Tarjetas configuradas'=>$summary['cards'],'Ingreso potencial (no recaudado)'=>'$'.number_format($summary['cents']/100,2),'Pliegos láser estimados'=>$summary['sheets']] as $label=>$value): ?>
 <div><small><?= esc($label) ?></small><strong><?= esc((string)$value) ?></strong></div>
 <?php endforeach ?>
 </div>
-<?php if (auth()->user()->can('tickets.issue')): ?><p><a class="tickets-action" href="<?= esc($url.'/emision','attr') ?>">Emisión y lotes</a></p><?php endif ?>
-<?php if (auth()->user()->can('tickets.assign') && auth()->user()->can('tickets.sell')): ?><p><a class="tickets-action" href="<?= esc($url.'/ventas','attr') ?>">Distribución, ventas y liquidación</a></p><?php endif ?>
-<?php if (auth()->user()->can('tickets.validate')): ?><p><a class="tickets-action" href="<?= esc($url.'/acceso','attr') ?>">Control de acceso y asistencia</a></p><?php endif ?>
+<nav class="ars-quick-actions flex flex-wrap items-center gap-3" aria-label="Acciones del evento">
+<?php $u=auth()->user(); $actions=[];
+if($u->can('tickets.issue'))$actions[]=['/emision','Emisión y lotes','M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M13 8v2 M13 14v2'];
+if($u->can('tickets.assign') && $u->can('tickets.sell'))$actions[]=['/ventas','Distribución y ventas','M3 5h17v15H3z M15 10h6v5h-6z'];
+if($u->can('tickets.validate'))$actions[]=['/acceso','Control de acceso','M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6 M5 12h14'];
+if($u->can('tickets.report') && $u->can('tickets.supervise') && $u->can('tickets.access'))$actions[]=['/supervision','Supervisión y reportes','M4 3v17h17 M8 16v-5 M13 16V7 M18 16V4'];
+foreach($actions as [$suffix,$label,$icon]): ?>
+<a class="ars-quick-action" href="<?= esc($url.$suffix,'attr') ?>"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<?= esc($icon,'attr') ?>"/></svg><span><?= esc($label) ?></span></a>
+<?php endforeach ?></nav>
 <section class="tickets-notice"><h2>Configuración</h2><p>Plantilla: <?= esc($event['print_template']) ?> · 4 × 6 / 12 × 18 pulgadas.</p>
 <?php if ($draft): ?><form class="tickets-form ars-event-form" method="post" action="<?= esc($url,'attr') ?>"><?= csrf_field() ?><?= view('app/tickets/event_fields',['event'=>$event]) ?><button>Guardar cambios</button></form><?php endif ?>
 </section>

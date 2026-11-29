@@ -21,6 +21,7 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-admin.css'),'attr') ?>">
 <script defer src="<?= esc(base_url('assets/js/tickets-events.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-admin.js'),'attr') ?>"></script>
+<script defer src="<?= esc(base_url('assets/js/tickets-tables.js'),'attr') ?>"></script>
 </head><body class="tickets-page ars-admin">
 <a class="ars-skip" href="#contenido">Saltar al contenido</a>
 <div class="ars-shell">

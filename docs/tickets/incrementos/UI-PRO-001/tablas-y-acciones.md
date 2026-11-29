@@ -1,0 +1,3 @@
+# Refinamiento de acciones y tablas
+
+Barra de acciones horizontal adaptable con permisos, iconos y acceso a supervisión. Tablas administrativas con paginación local 10/25/50/100, búsqueda, estados traducidos, contador de registros cargados y navegación. Inventario conserva su paginación y filtros de servidor para evitar doble paginación. Historiales siguen limitados por las consultas existentes (hasta 100 cuando corresponda). Impresión del navegador restaura todas las filas cargadas. No se incorpora dependencia DataTables externa. QA pendiente en navegador, móviles, permisos, búsqueda, paginación, impresión y cero resultados. Sin cambios de base de datos.
