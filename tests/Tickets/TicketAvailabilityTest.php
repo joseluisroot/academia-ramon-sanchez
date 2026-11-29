@@ -18,6 +18,18 @@ final class TicketAvailabilityTest extends CIUnitTestCase
         $this->assertTrue(TicketAvailability::parseFlag(' true '));
     }
 
+    public function testScannerAllowsOnlyExactGetRoute(): void
+    {
+        $this->assertTrue(TicketAvailability::allowsDuringPrelaunch('tickets/eventos/3/acceso/escaner','GET'));
+        $this->assertTrue(TicketAvailability::allowsDuringPrelaunch('tickets/eventos/123/acceso/escaner','GET'));
+        foreach (['POST','PUT','DELETE','PATCH'] as $method) {
+            $this->assertFalse(TicketAvailability::allowsDuringPrelaunch('tickets/eventos/3/acceso/escaner',$method));
+        }
+        foreach (['tickets/eventos/0/acceso/escaner','tickets/eventos/abc/acceso/escaner','tickets/eventos/3/acceso/escaner/extra'] as $path) {
+            $this->assertFalse(TicketAvailability::allowsDuringPrelaunch($path,'GET'));
+        }
+    }
+
     public function testOnlyExplicitRoutesAndMethodsAreAllowed(): void
     {
         foreach ([['tickets','GET'], ['login','POST'], ['logout','GET'], ['auth/a/verify','POST']] as [$path,$method]) {
