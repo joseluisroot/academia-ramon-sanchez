@@ -60,6 +60,7 @@ final class EventService
             } else {
                 $event=$this->locked($id);
                 if ($event['status']!=='DRAFT' || $this->allocated($id)>$data['capacity']) throw new InvalidArgumentException('Solo se editan borradores y la capacidad debe cubrir las cuotas.');
+                foreach($this->db->table('ticket_types')->where('event_id',$id)->get()->getResultArray() as $type) Templates\TemplateRegistry::load(array_replace($event,$data),$type);
                 if (!$this->db->table('events')->where('id',$id)->update($data)) throw new RuntimeException('No se pudo actualizar.');
             }
             $this->audit($actor,$id,'tickets.event.save');
@@ -73,6 +74,7 @@ final class EventService
             $event=$this->locked($id);
             $seats=EventPolicy::seats($data['quota'],$data['adult_qty'],$data['student_qty']);
             if ($event['status']!=='DRAFT' || $this->allocated($id)+$seats>(int)$event['capacity']) throw new InvalidArgumentException('Solo se configuran borradores; la cuota supera la capacidad o el evento no está en borrador.');
+            Templates\TemplateRegistry::load($event,$data);
             $data['event_id']=$id;
             if (!$this->db->table('ticket_types')->insert($data)) throw new RuntimeException('No se pudo crear el tipo.');
             $this->audit($actor,$id,'tickets.type.create');
@@ -85,6 +87,7 @@ final class EventService
             $event=$this->locked($id);
             $type=$this->db->table('ticket_types')->where('event_id',$id)->where('id',$typeId)->get()->getRowArray();
             if ($event['status']!=='DRAFT' || !$type) throw new InvalidArgumentException('Tipo inexistente o evento no editable.');
+            Templates\TemplateRegistry::load($event,$data);
             $old=EventPolicy::seats((int)$type['quota'],(int)$type['adult_qty'],(int)$type['student_qty']);
             $new=EventPolicy::seats($data['quota'],$data['adult_qty'],$data['student_qty']);
             if ($this->allocated($id)-$old+$new>(int)$event['capacity']) throw new InvalidArgumentException('La cuota supera la capacidad disponible.');
@@ -109,6 +112,7 @@ final class EventService
             $event=$this->locked($id);
             if ($event['status']==='OPEN' && in_array($to,['CLOSED','CANCELLED'],true)) throw new InvalidArgumentException('Utiliza el cierre controlado en Supervisión. La cancelación masiva de eventos abiertos requiere tratamiento financiero.');
             if (!EventPolicy::transition($event['status'],$to) || ($to==='OPEN' && $this->allocated($id)<1)) throw new InvalidArgumentException('Transición no permitida o sin tipos de entrada.');
+            if($to==='OPEN') foreach($this->db->table('ticket_types')->where('event_id',$id)->get()->getResultArray() as $type) Templates\TemplateRegistry::load($event,$type);
             if (!$this->db->table('events')->where('id',$id)->update(['status'=>$to,'updated_at'=>gmdate('Y-m-d H:i:s')])) throw new RuntimeException('No se pudo cambiar el estado.');
             $this->audit($actor,$id,'tickets.event.status.'.$to);
         });

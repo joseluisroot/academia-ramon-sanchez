@@ -88,7 +88,7 @@ final class Events extends BaseController
     {
             $name=$this->input('name'); $price=$this->input('price');
             if ($name==='' || mb_strlen($name)>100 || !preg_match('~^[0-9]{1,10}(?:\\.[0-9]{1,2})?$~D',$price)) throw new InvalidArgumentException('Nombre o precio inválido.');
-            return ['name'=>$name,'price'=>$price,'adult_qty'=>$this->number('adult_qty',0,100),'student_qty'=>$this->number('student_qty',0,100),'quota'=>$this->number('quota',1,100000)];
+            return ['graphic_template'=>$this->input('graphic_template'),'name'=>$name,'price'=>$price,'adult_qty'=>$this->number('adult_qty',0,100),'student_qty'=>$this->number('student_qty',0,100),'quota'=>$this->number('quota',1,100000)];
     }
     public function addType(int $id): ResponseInterface
     {

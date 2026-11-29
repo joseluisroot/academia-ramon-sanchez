@@ -26,7 +26,7 @@ foreach($actions as [$suffix,$label,$icon]): ?>
 </section>
 <section class="tickets-notice"><h2>Tipos de entradas</h2>
 <?php foreach ($types as $type): ?>
-<article class="tickets-type"><h3><?= esc($type['name']) ?></h3><p>$<?= esc($type['price']) ?> · <?= esc((string)$type['quota']) ?> tarjetas · <?= esc((string)$type['adult_qty']) ?> adultos + <?= esc((string)$type['student_qty']) ?> alumnos por tarjeta</p>
+<article class="tickets-type"><h3><?= esc($type['name']) ?></h3><p>$<?= esc($type['price']) ?> · <?= esc((string)$type['quota']) ?> tarjetas · <?= esc((string)$type['adult_qty']) ?> adultos + <?= esc((string)$type['student_qty']) ?> alumnos por tarjeta</p><p>Diseño: <?= esc(\App\Services\Tickets\Templates\TemplateRegistry::options()[$type['graphic_template']??'standard']??'Desconocido') ?></p>
 <?php if ($draft): ?><details><summary>Editar tipo de entrada</summary><form data-ars-ajax="event" class="tickets-form" method="post" action="<?= esc($url.'/tipos/'.$type['id'],'attr') ?>"><?= csrf_field() ?><?= view('app/tickets/type_fields',['type'=>$type]) ?><button>Guardar tipo</button></form></details>
 <form data-ars-ajax="event" method="post" data-confirm="¿Eliminar este tipo de entrada?" action="<?= esc($url.'/tipos/'.$type['id'].'/eliminar','attr') ?>"><?= csrf_field() ?><button class="tickets-danger">Eliminar tipo</button></form><?php endif ?>
 </article>

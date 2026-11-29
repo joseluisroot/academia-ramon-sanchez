@@ -32,5 +32,13 @@
       "area_size": 30.5,
       "matrix_size": 23
     }
+  },
+  "fixed": {
+    "name": "Gala de Premios 2026",
+    "starts_at": "2026-12-18T17:00",
+    "venue": "Instalaciones de la Casa Comunal de la colonia Sitio del Niño",
+    "price": "10.00",
+    "adult_qty": 1,
+    "student_qty": 1
   }
 }

@@ -5,6 +5,6 @@ use CodeIgniter\Model;
 final class TicketTypeModel extends Model
 {
     protected $table = 'ticket_types';
-    protected $allowedFields = ['event_id','name','price','adult_qty','student_qty','quota'];
+    protected $allowedFields = ['event_id','name','price','adult_qty','student_qty','quota','graphic_template'];
     protected $returnType = 'array';
 }

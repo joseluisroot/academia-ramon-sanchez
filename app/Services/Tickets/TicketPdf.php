@@ -12,6 +12,7 @@ final class TicketPdf
     {
         if (!class_exists(\TCPDF::class)) throw new RuntimeException('Instala la dependencia PDF.');
         if (!$cards || count($cards) > 500) throw new RuntimeException('Cantidad inválida.');
+        $template=Templates\TemplateRegistry::load($event,$type);
         [$w, $h, $per] = PrintLayout::page($format);
         $pdf = new \TCPDF('P', 'mm', [$w, $h], true, 'UTF-8', false);
         $pdf->setPrintHeader(false);
@@ -22,7 +23,8 @@ final class TicketPdf
         foreach (array_values($cards) as $i => $card) {
             [, $x, $y] = PrintLayout::position($format, $i);
             if ($i % $per === 0) $pdf->AddPage('P', [$w, $h]);
-            $this->draw($pdf, $event, $type, $card, $x, $y, $preview);
+            if ($template===null) $this->draw($pdf, $event, $type, $card, $x, $y, $preview);
+            else Templates\HybridTicketRenderer::draw($pdf,$template,$card,$x,$y,$preview);
         }
         return $pdf->Output('', 'S');
     }
