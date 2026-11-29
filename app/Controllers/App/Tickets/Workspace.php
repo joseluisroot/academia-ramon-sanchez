@@ -27,13 +27,26 @@ final class Workspace extends BaseController
 
         $events=[];
         if ($user->can('tickets.validate')) {
-            $query=db_connect()->table('events e')->select('e.id,e.name,e.status')->where('e.status','OPEN');
-            if (!$user->inGroup('institutional_admin')) $query->join('event_users eu','eu.event_id=e.id')->where(['eu.user_id'=>(int)auth()->id(),'eu.capability'=>'tickets.validate','eu.revoked_at'=>null]);
+            $query=db_connect()->table('events e')->select('e.id,e.name,e.status,e.venue,e.starts_at,e.access_from,e.access_to')->where('e.status','OPEN');
+            if (!($user->inGroup('institutional_admin') && $user->can('events.manage'))) $query->join('event_users eu','eu.event_id=e.id')->where(['eu.user_id'=>(int)auth()->id(),'eu.capability'=>'tickets.validate','eu.revoked_at'=>null]);
             $events=$query->orderBy('e.starts_at')->get()->getResultArray();
+        }
+        $canManage = $user->inGroup('institutional_admin') && $user->can('events.manage');
+        $counts = [];
+        $recent = [];
+        if ($canManage) {
+            $db = db_connect();
+            foreach ($db->table('events')->select('status, COUNT(*) AS quantity')->groupBy('status')->get()->getResultArray() as $row) {
+                $counts[$row['status']] = (int) $row['quantity'];
+            }
+            $recent = $db->table('events')->select('id,name,status,venue,starts_at,capacity')->orderBy('starts_at','DESC')->limit(5)->get()->getResultArray();
         }
         return $response->setBody(view('app/tickets/workspace', [
             'accessEvents' => $events,
-            'canManageEvents' => $user->inGroup('institutional_admin') && $user->can('events.manage'),
+            'canManageEvents' => $canManage,
+            'eventCounts' => $counts,
+            'recentEvents' => $recent,
+            'canValidate' => $user->can('tickets.validate'),
             'username' => (string) ($user->username ?? 'Operador'),
         ]));
     }
