@@ -6,7 +6,7 @@ final class HybridTicketRenderer
 {
     public static function draw(\TCPDF $pdf,array $template,array $card,float $x,float $y,bool $preview):void
     {
-        $config=$template['config'];$background=$template['background'];
+        $config=$template['config'];$background='@'.$template['image_data'];
             $pdf->Image($background,$x,$y,PrintLayout::WIDTH,PrintLayout::HEIGHT,'PNG');
             $pdf->SetTextColor(7,27,73);
             $text = static function(array $f,string $value,string $family,string $style) use($pdf,$x,$y): void {

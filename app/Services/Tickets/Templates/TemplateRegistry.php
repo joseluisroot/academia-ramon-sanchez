@@ -29,7 +29,9 @@ final class TemplateRegistry
         if(!$info||$info[2]!==IMAGETYPE_PNG||$info[0]*3!==$info[1]*2) throw new RuntimeException('Arte de plantilla inválido.');
         $errors=self::differences($event,$type,$config['fixed']);
         if($errors) throw new InvalidArgumentException('Plantilla incompatible. '.implode(' | ',$errors));
-        return ['config'=>$config,'background'=>$background,'fingerprint'=>hash('sha256',hash('sha256',$raw).hash_file('sha256',$background))];
+        $bytes=file_get_contents($background);
+        if($bytes===false || $bytes==='') throw new RuntimeException('No se pudo leer el arte maestro.');
+        return ['config'=>$config,'background'=>$background,'image_data'=>$bytes,'fingerprint'=>hash('sha256',hash('sha256',$raw).hash('sha256',$bytes))];
     }
     public static function fixed(): array
     {

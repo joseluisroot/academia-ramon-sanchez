@@ -29,7 +29,9 @@ final class TicketPreview extends BaseController
         } catch(\InvalidArgumentException $e) {
             return $response->setStatusCode(422)->setContentType('text/plain')->setBody($e->getMessage());
         } catch(Throwable $e) {
-            log_message('error', 'ARS Tickets PDF preview failed: {class} - {message} en {file}:{line}', [
+            $incident=bin2hex(random_bytes(5));
+            log_message('error', 'ARS Tickets PDF preview failed [{incident}]: {class} - {message} en {file}:{line}', [
+                'incident'=>$incident,
                 'class'   => $e::class,
                 'message' => $e->getMessage(),
                 'file'    => $e->getFile(),
@@ -38,7 +40,8 @@ final class TicketPreview extends BaseController
 
             return $response
                 ->setStatusCode(503)
-                ->setBody('No se pudo generar la muestra. Verifica TCPDF y el escudo oficial.');
+                ->setContentType('text/plain')
+                ->setBody('No se pudo generar la muestra. Referencia: '.$incident.(ENVIRONMENT==='development'?' — '.$e::class.': '.$e->getMessage():'. Consulta el registro de errores.'));
         }
     }
 }
