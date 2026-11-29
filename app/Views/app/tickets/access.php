@@ -15,6 +15,7 @@
 <div id="ars-benefits" hidden><p id="ars-ticket"></p><label>Adultos que ingresan <input name="adults" type="number" min="0" max="0" value="0" required></label><label>Alumnos que ingresan <input name="students" type="number" min="0" max="0" value="0" required></label><button type="button" id="ars-confirm">Confirmar ingreso</button></div>
 <button type="button" id="ars-retry" hidden>Reintentar misma solicitud</button><button type="button" id="ars-next">Siguiente tarjeta</button>
 </form><noscript><p>Activa JavaScript para usar el control de acceso.</p></noscript>
+<script defer src="<?= esc(base_url('assets/vendor/jsqr/jsQR.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-access.js'),'attr') ?>"></script>
 <?php endif ?></section>
 <?php if($admin): ?>
