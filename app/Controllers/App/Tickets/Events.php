@@ -55,17 +55,25 @@ final class Events extends BaseController
         if ($from>=$to || $start<$from || $start>$to) throw new InvalidArgumentException('La ventana de acceso debe incluir el inicio del evento.');
         return ['name'=>$name,'slug'=>$slug,'venue'=>$venue,'starts_at'=>$start,'access_from'=>$from,'access_to'=>$to,'capacity'=>$this->number('capacity',1,100000)];
     }
+    private function mutationResult(string $url, string $message, int $status = 200): ResponseInterface
+    {
+        if ($this->request->isAJAX()) {
+            return $this->response->setStatusCode($status)->setHeader('Cache-Control','no-store, private')
+                ->setJSON(['ok'=>$status===200,'message'=>$message,'url'=>$url,'csrf'=>csrf_hash()]);
+        }
+        return redirect()->to($url)->with($status===200?'message':'error',$message)->setHeader('Cache-Control','no-store, private');
+    }
     private function mutate(callable $work,string $fallback): ResponseInterface
     {
         if ($denied=$this->guard()) return $denied;
         try {
             $url=$work(new EventService(db_connect()),(int)auth()->id());
-            return redirect()->to(site_url($url))->with('message','Cambios guardados.')->setHeader('Cache-Control','no-store, private');
+            return $this->mutationResult(site_url($url),'Cambios guardados.');
         } catch (InvalidArgumentException $e) {
-            return redirect()->to(site_url($fallback))->with('error',$e->getMessage());
+            return $this->mutationResult(site_url($fallback),$e->getMessage(),422);
         } catch (Throwable $e) {
             log_message('error','ARS Tickets event operation failed: {class}',['class'=>$e::class]);
-            return redirect()->to(site_url($fallback))->with('error','No se pudo guardar. Verifica los datos y que el identificador no esté repetido.');
+            return $this->mutationResult(site_url($fallback),'No se pudo confirmar la operación. Consulta los registros antes de reintentar.',503);
         }
     }
     public function create(): ResponseInterface

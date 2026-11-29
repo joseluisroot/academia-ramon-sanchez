@@ -5,10 +5,15 @@
   "description": "Sistema de diseño de la Academia Ramón Sánchez (compilación estática, sin runtime frontend)",
   "scripts": {
     "css:dev": "tailwindcss -i ./resources/css/tailwind.css -o ./public/assets/css/tailwind.css --watch",
-    "css:build": "tailwindcss -i ./resources/css/tailwind.css -o ./public/assets/css/tailwind.css --minify"
+    "css:build": "tailwindcss -i ./resources/css/tailwind.css -o ./public/assets/css/tailwind.css --minify",
+    "ui:vendor": "node scripts/copy-ui-vendor.cjs",
+    "ui:build": "npm run ui:vendor && npm run css:build"
   },
   "devDependencies": {
     "tailwindcss": "^4.3.0",
     "@tailwindcss/cli": "^4.3.0"
+  },
+  "dependencies": {
+    "sweetalert2": "^11.0.0"
   }
 }

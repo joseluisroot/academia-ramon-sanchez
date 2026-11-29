@@ -1,5 +1,7 @@
 'use strict';
-document.querySelectorAll('form').forEach(form => {
+function initTicketForms(root=document) {
+root.querySelectorAll('form').forEach(form => {
+    if(form.dataset.eventsBound)return;form.dataset.eventsBound='1';
     const field = name => form.elements.namedItem(name);
     const name = field('name'), slug = field('slug'), start = field('starts_at');
     if (name && slug) {
@@ -53,5 +55,8 @@ document.querySelectorAll('form').forEach(form => {
             }catch(err){notify('No se pudo confirmar la respuesta. Recarga y consulta el historial antes de reintentar.',true);}
             finally{button.disabled=false;}
         });
-    }else if(form.dataset.confirm)form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();});
+    }else if(form.dataset.confirm && !form.dataset.arsAjax)form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();});
 });
+}
+initTicketForms();
+document.addEventListener('ars:content',e=>initTicketForms(e.detail.root));

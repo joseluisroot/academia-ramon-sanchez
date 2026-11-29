@@ -19,9 +19,16 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 <?php if(is_file(FCPATH.'assets/css/tailwind.css')): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tailwind.css'),'attr') ?>"><?php endif ?>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css'),'attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-admin.css'),'attr') ?>">
+<?php if(is_file(FCPATH.'assets/vendor/sweetalert2/sweetalert2.min.js') && is_file(FCPATH.'assets/vendor/sweetalert2/sweetalert2.min.css')): ?>
+<link rel="stylesheet" href="<?= esc(base_url('assets/vendor/sweetalert2/sweetalert2.min.css'),'attr') ?>">
+<script defer src="<?= esc(base_url('assets/vendor/sweetalert2/sweetalert2.min.js'),'attr') ?>"></script>
+<?php endif ?>
+<link rel="stylesheet" href="<?= esc(base_url('assets/css/ars-notifications.css'),'attr') ?>">
+<script defer src="<?= esc(base_url('assets/js/ars-notifications.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-events.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-admin.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-tables.js'),'attr') ?>"></script>
+<script defer src="<?= esc(base_url('assets/js/tickets-ajax.js'),'attr') ?>"></script>
 </head><body class="tickets-page ars-admin">
 <a class="ars-skip" href="#contenido">Saltar al contenido</a>
 <div class="ars-shell">
@@ -32,7 +39,7 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 <?php if($context): ?><p class="ars-nav-label">Evento actual</p><p class="ars-context-name"><?= esc($event['name']) ?></p><?php foreach($context as [$href,$label,$icon]): ?><?= view('app/tickets/components/nav_link',compact('href','label','icon','path')) ?><?php endforeach; endif ?>
 </nav><div class="ars-sidebar-bottom"><a href="<?= esc(url_to('logout'),'attr') ?>">Cerrar sesión</a></div></aside>
 <div class="ars-main-column"><header class="ars-topbar"><button class="ars-menu" type="button" aria-controls="ars-sidebar" aria-expanded="false" id="ars-menu">Menú</button><span class="ars-breadcrumb">ARS Tickets / <?= isset($event['id'])?'Evento':'Espacio de trabajo' ?></span><span class="ars-user"><?= esc($navUser->username??'Usuario') ?></span></header>
-<main id="contenido" class="ars-content">
-<?php foreach(['message','error'] as $key): if(session($key)): ?><p class="tickets-feedback <?= $key==='error'?'is-error':'is-success' ?>" role="<?= $key==='error'?'alert':'status' ?>"><?= esc(session($key)) ?></p><?php endif; endforeach ?>
+<main id="contenido" class="ars-content" data-csrf-name="<?= esc(csrf_token(),'attr') ?>">
+<?php foreach(['message','error'] as $key): if(session($key)): ?><p data-ars-flash="<?= $key==='error'?'error':'success' ?>" class="tickets-feedback <?= $key==='error'?'is-error':'is-success' ?>" role="<?= $key==='error'?'alert':'status' ?>"><?= esc(session($key)) ?></p><?php endif; endforeach ?>
 <?= $this->renderSection('content') ?>
 </main></div></div></body></html>

@@ -4,6 +4,7 @@
  const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const labels={CREATED:'Creada',PRINTED:'PDF generado',ASSIGNED:'Asignada',SOLD:'Vendida / activa',REDEEMED:'Utilizada',CANCELLED:'Anulada',OPEN:'Abierta',CLOSED:'Cerrada',RESOLVED:'Resuelta',DRAFT:'Borrador'};
  const tones={CREATED:'neutral',PRINTED:'blue',ASSIGNED:'purple',SOLD:'green',REDEEMED:'neutral',CANCELLED:'red',OPEN:'green',CLOSED:'neutral',RESOLVED:'green',DRAFT:'neutral'};
+ function initTables(){
  document.querySelectorAll('.ars-admin .tickets-table').forEach((table,index)=>{
    if(table.dataset.enhanced)return;table.dataset.enhanced='true';
    const body=table.tBodies[0],head=table.tHead;if(!body||!head)return;
@@ -47,7 +48,10 @@
    };
    const reset=()=>{page=1;render();};search.addEventListener('input',reset);size.addEventListener('change',reset);state?.addEventListener('change',reset);render();
    // Browser print should include all loaded rows, not only the current page.
-   window.addEventListener('beforeprint',()=>rows.forEach(row=>row.hidden=false));
-   window.addEventListener('afterprint',render);
+   table.addEventListener('ars:beforeprint',()=>rows.forEach(row=>row.hidden=false));
+   table.addEventListener('ars:afterprint',render);
  });
+ }
+ initTables();document.addEventListener('ars:content',initTables);
+ for(const name of ['beforeprint','afterprint'])window.addEventListener(name,()=>document.querySelectorAll('.ars-admin .tickets-table').forEach(t=>t.dispatchEvent(new Event('ars:'+name))));
 })();

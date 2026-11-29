@@ -129,3 +129,6 @@ _modules/*
 /node_modules/
 /public/assets/css/tailwind.css
 /public/assets/css/tailwind.css.map
+
+# Local UI vendor build
+/public/assets/vendor/sweetalert2/
