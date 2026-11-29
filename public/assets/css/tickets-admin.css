@@ -27,3 +27,13 @@
 .ars-type-dialog{width:min(94vw,640px);max-height:88vh;overflow:auto;padding:1.25rem;border:1px solid #cbd5e1;border-radius:1rem;background:#fff;color:#071b49;box-shadow:0 24px 80px #071b4930;margin:auto}
 .ars-type-dialog::backdrop{background:#071b4970}
 .ars-type-dialog button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Uniform compact action controls, including buttons inside POST forms. */
+.ars-admin #ticket-types .ars-type-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ars-admin #ticket-types .ars-type-actions>form{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.ars-admin #ticket-types .ars-type-actions button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:106px;height:36px;min-height:36px;max-height:36px;margin:0;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#071b49;font:inherit;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
+.ars-admin #ticket-types .ars-type-actions button:hover{background:#eff5fb;border-color:#94a3b8}
+.ars-admin #ticket-types .ars-type-actions button.tickets-danger{color:#b91c1c}
+.ars-admin #ticket-types .ars-type-actions button.tickets-danger:hover{background:#fef2f2;border-color:#fca5a5}
+.ars-admin #ticket-types .ars-type-actions button:focus-visible{outline:2px solid #124b9a;outline-offset:2px}
+.ars-admin #ticket-types .ars-type-actions button:disabled{opacity:.55;cursor:wait;white-space:normal;font-size:11px;overflow:hidden}
