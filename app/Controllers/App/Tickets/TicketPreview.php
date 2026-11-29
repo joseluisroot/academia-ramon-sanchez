@@ -23,8 +23,9 @@ final class TicketPreview extends BaseController
         try {
             [,,$count]=PrintLayout::page($format);
             $cards=[];for($i=1;$i<=$count;$i++) $cards[]=['serial'=>$i];
+            $design=\App\Services\Tickets\Templates\TemplateRegistry::key($type);
             $pdf=(new TicketPdf())->render($event,$type,$cards,$format,true);
-            return $response->setContentType('application/pdf')->setHeader('Content-Disposition','attachment; filename="ARS-muestra-'.$format.'.pdf"')->setBody($pdf);
+            return $response->setContentType('application/pdf')->setHeader('Content-Disposition','attachment; filename="ARS-muestra-'.$design.'-tipo-'.$typeId.'-'.$format.'.pdf"')->setHeader('X-ARS-Template',$design)->setBody($pdf);
         } catch(\InvalidArgumentException $e) {
             return $response->setStatusCode(422)->setContentType('text/plain')->setBody($e->getMessage());
         } catch(Throwable $e) {

@@ -64,7 +64,7 @@
      if(kind&&res.ok&&type.includes('application/pdf')){
        const blob=await res.blob();committed=kind==='official';download(blob,res,'ARS-tarjetas.pdf');
        if(committed)await refresh(endpoint);
-       clearTimeout(timer);close();notify.success('PDF generado. Descarga iniciada.');return;
+       clearTimeout(timer);close();const design=res.headers.get('X-ARS-Template');notify.success(design==='gala-premios-2026-v1'?'PDF de muestra generado: Gala de Premios 2026 — V1.':design==='standard'?'PDF de muestra generado: diseño institucional automático.':'PDF generado. Descarga iniciada.');return;
      }
      if(kind==='preview'&&!res.ok){clearTimeout(timer);close();const msg=res.status===422?await res.text():'No se pudo generar la muestra.';persistent(form,msg);notify.error(msg);return;}
      if(res.status===403||res.status===404||res.status===401){clearTimeout(timer);close();const msg=res.status===404?'La operación no está disponible. Verifica el evento y la ruta.':'La sesión o los permisos no permiten esta operación. Actualiza la página e inicia sesión si corresponde.';persistent(form,msg);notify.error(msg);return;}
