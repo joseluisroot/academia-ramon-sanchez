@@ -1,9 +1,19 @@
 'use strict';
 (()=>{
  const container=()=>{let node=document.getElementById('ars-toast-region');if(!node){node=document.createElement('div');node.id='ars-toast-region';node.setAttribute('aria-live','polite');document.body.append(node);}return node;};
+ const glyphs={success:['fa-circle-check','✓'],error:['fa-circle-xmark','×'],warning:['fa-triangle-exclamation','!'],info:['fa-circle-info','i']};
+ const toastIcon=kind=>{
+   const [name,symbol]=glyphs[kind]||glyphs.info;
+   const wrap=document.createElement('span');wrap.className='ars-toast-icon ars-toast-icon-'+kind;wrap.setAttribute('aria-hidden','true');
+   const glyph=document.createElement('i');glyph.className='fa-solid '+name;
+   const fallback=document.createElement('span');fallback.className='ars-toast-symbol';fallback.textContent=symbol;
+   wrap.append(glyph,fallback);
+   if(document.fonts?.load)document.fonts.load('900 24px "Font Awesome 6 Free"').then(fonts=>{if(fonts.length)wrap.classList.add('has-font');}).catch(()=>{});
+   return wrap;
+ };
  const toast=(icon,message)=>{
-   if(window.Swal)return Swal.fire({toast:true,position:'top-end',icon,titleText:String(message),showConfirmButton:false,showCloseButton:true,timer:icon==='error'?undefined:4500,timerProgressBar:icon!=='error',customClass:{popup:'ars-swal-toast'}});
-   const item=document.createElement('div');item.className='ars-toast ars-toast-'+icon;item.setAttribute('role',icon==='error'?'alert':'status');const text=document.createElement('span');text.textContent=message;const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar notificación');close.onclick=()=>item.remove();item.append(text,close);container().append(item);if(icon!=='error')setTimeout(()=>item.remove(),4500);
+   if(window.Swal)return Swal.fire({toast:true,position:'top-end',titleText:String(message),showConfirmButton:false,showCloseButton:true,closeButtonAriaLabel:'Cerrar notificación',timer:icon==='error'?undefined:4500,timerProgressBar:icon!=='error',customClass:{popup:'ars-swal-toast ars-swal-toast-'+icon,title:'ars-swal-toast-title'},didOpen:popup=>{popup.prepend(toastIcon(icon));}});
+   const item=document.createElement('div');item.className='ars-toast ars-toast-'+icon;item.setAttribute('role',icon==='error'?'alert':'status');const text=document.createElement('span');text.textContent=message;const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar notificación');close.onclick=()=>item.remove();item.append(toastIcon(icon),text,close);container().append(item);if(icon!=='error')setTimeout(()=>item.remove(),4500);
  };
  const confirm=async(message,options={})=>{
    if(!window.Swal||typeof Swal.fire!=='function'){

@@ -132,3 +132,5 @@ _modules/*
 
 # Local UI vendor build
 /public/assets/vendor/sweetalert2/
+
+/public/assets/vendor/fontawesome/
