@@ -53,6 +53,8 @@ final class TicketAvailability
         if (preg_match('~^tickets/eventos/[1-9][0-9]*/ventas$~D', $path)) return in_array($method,['GET','POST'],true);
         if (preg_match('~^tickets/eventos/[1-9][0-9]*/acceso$~D',$path)) return in_array($method,['GET','POST'],true);
         if (preg_match('~^tickets/eventos/[1-9][0-9]*/acceso/configurar$~D',$path)) return $method==='POST';
+        if (preg_match('~^tickets/eventos/[1-9][0-9]*/supervision$~D',$path)) return in_array($method,['GET','POST'],true);
+        if (preg_match('~^tickets/eventos/[1-9][0-9]*/supervision/exportar$~D',$path)) return $method==='GET';
         return in_array($method, $allowed[$path] ?? [], true);
     }
 }

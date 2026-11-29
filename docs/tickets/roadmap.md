@@ -21,3 +21,5 @@ TKT-004 primer bloque comercial: distribución, venta, cortesía, devolución de
 TKT-005 publicado para QA: control de acceso, consumos parciales, permisos por evento, puntos, auditoría y dashboard. Cámara nativa y adaptador jsQR; verificar dependencia local y teléfonos antes de producción.
 
 TKT-005: lector alternativo jsQR incluido localmente; no requiere instalación npm. QA Android/iOS pendiente.
+
+TKT-006/007: dashboard, navegación, CSV e impresión del informe, conciliación, incidencias, anulaciones y cierre controlado publicados para QA. XLSX nativo, reemplazos, reversión financiera de liquidaciones y cancelación masiva de eventos abiertos pendientes.

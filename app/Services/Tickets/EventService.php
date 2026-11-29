@@ -107,6 +107,7 @@ final class EventService
     {
         $this->transaction(function () use ($id,$to,$actor) {
             $event=$this->locked($id);
+            if ($event['status']==='OPEN' && in_array($to,['CLOSED','CANCELLED'],true)) throw new InvalidArgumentException('Utiliza el cierre controlado en Supervisión. La cancelación masiva de eventos abiertos requiere tratamiento financiero.');
             if (!EventPolicy::transition($event['status'],$to) || ($to==='OPEN' && $this->allocated($id)<1)) throw new InvalidArgumentException('Transición no permitida o sin tipos de entrada.');
             if (!$this->db->table('events')->where('id',$id)->update(['status'=>$to,'updated_at'=>gmdate('Y-m-d H:i:s')])) throw new RuntimeException('No se pudo cambiar el estado.');
             $this->audit($actor,$id,'tickets.event.status.'.$to);

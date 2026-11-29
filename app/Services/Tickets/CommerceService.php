@@ -28,7 +28,7 @@ final class CommerceService
         $rows=$this->db->table('ticket_sellers')->where('event_id',$event)->orderBy('name')->get()->getResultArray();
         foreach($rows as &$row){
             $id=$row['id'];
-            $sales=$this->db->table('ticket_sales')->selectSum('amount','total')->where('seller_id',$id)->get()->getRowArray();
+            $sales=$this->db->table('ticket_sales s')->selectSum('s.amount','total')->join('ticket_cancellations c','c.ticket_id=s.ticket_id','left')->where('s.seller_id',$id)->where('c.id',null)->get()->getRowArray();
             $paid=$this->db->table('ticket_settlements')->selectSum('amount','total')->where('seller_id',$id)->get()->getRowArray();
             $row['sales']=CommercePolicy::cents((string)($sales['total']??'0'));
             $row['paid']=CommercePolicy::cents((string)($paid['total']??'0'));
@@ -53,7 +53,7 @@ final class CommerceService
             }else{
                 $now=gmdate('Y-m-d H:i:s');
                 if($action!=='settle' && $event['status']!=='OPEN')throw new InvalidArgumentException('El evento debe estar abierto.');
-                if($action==='settle' && !in_array($event['status'],['OPEN','CLOSED','CANCELLED'],true))throw new InvalidArgumentException('Evento no disponible para liquidación.');
+                if($action==='settle' && !in_array($event['status'],['OPEN','CANCELLED'],true))throw new InvalidArgumentException('Evento no disponible para liquidación.');
                 if($action==='seller'){
                     if($this->db->table('ticket_sellers')->where(['event_id'=>$eventId,'name'=>$data['name']])->countAllResults())throw new InvalidArgumentException('Ya existe un responsable con ese nombre.');
                     $id=$this->insert('ticket_sellers',['event_id'=>$eventId,'name'=>$data['name'],'contact'=>$data['contact']?:null,'actor_id'=>$actor,'created_at'=>$now]);
