@@ -35,6 +35,7 @@ final class Access extends BaseController
         $db=db_connect();$event=$db->table('events')->where('id',$id)->get()->getRowArray();
         if(!$event)return $this->response->setStatusCode(404)->setBody('Evento inexistente.');
         $admin=$this->admin();
+        if (!$admin) return redirect()->to(site_url('tickets/eventos/'.$id.'/acceso/escaner'));
         $points=$db->table('event_access_points')->where('event_id',$id)->orderBy('name')->get()->getResultArray();
         $operators=[];$candidates=[];$logs=[];$totals=[];$entitlements=[];
         if($admin){
@@ -45,6 +46,16 @@ final class Access extends BaseController
             $entitlements=$db->table('tickets t')->select('SUM(tt.adult_qty) AS adults,SUM(tt.student_qty) AS students,COUNT(*) AS cards',false)->join('ticket_types tt','tt.id=t.type_id')->join('ticket_sales s','s.ticket_id=t.id')->where('t.event_id',$id)->whereIn('t.status',['SOLD','REDEEMED'])->get()->getRowArray();
         }
         return $this->response->setBody(view('app/tickets/access',compact('event','admin','points','operators','candidates','logs','totals','entitlements')));
+    }
+    public function scanner(int $id):ResponseInterface
+    {
+        if($denied=$this->guard($id))return $denied;
+        $db=db_connect();
+        $event=$db->table('events')->where('id',$id)->get()->getRowArray();
+        if(!$event)return $this->response->setStatusCode(404)->setBody('Evento inexistente.');
+        $active=$db->table('event_access_points')->where(['event_id'=>$id,'active'=>1])->orderBy('name')->get()->getResultArray();
+        $admin=$this->admin();
+        return $this->response->setBody(view('app/tickets/scanner',compact('event','active','admin')));
     }
     public function configure(int $id):ResponseInterface
     {

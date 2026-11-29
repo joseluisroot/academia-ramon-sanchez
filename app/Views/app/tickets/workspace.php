@@ -28,7 +28,7 @@
     <h2>Gestión de eventos</h2>
     <?php if ($canManageEvents): ?><p><a class="tickets-action" href="<?= esc(site_url('tickets/eventos'), 'attr') ?>">Administrar eventos</a></p><?php endif ?>
     <h2>Control de acceso</h2>
-    <?php foreach($accessEvents as $event): ?><p><a class="tickets-action" href="<?= esc(site_url('tickets/eventos/'.$event['id'].'/acceso'),'attr') ?>"><?= esc($event['name']) ?> · Control de acceso</a></p><?php endforeach ?>
+    <?php foreach($accessEvents as $event): ?><p><a class="tickets-action" href="<?= esc(site_url('tickets/eventos/'.$event['id'].'/acceso/escaner'),'attr') ?>"><?= esc($event['name']) ?> · Control de acceso</a></p><?php endforeach ?>
     <?php if(!$accessEvents): ?><p>No hay eventos abiertos autorizados para tu cuenta.</p><?php endif ?>
   </section>
   <a href="<?= esc(site_url('/'), 'attr') ?>">Volver al sitio institucional</a>
