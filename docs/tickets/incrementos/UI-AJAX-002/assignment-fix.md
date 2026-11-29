@@ -1,0 +1,3 @@
+# Corrección de asignación y mensajes AJAX
+
+Los controles HTML con name=action pueden ocultar form.action. Se utiliza getAttribute('action') para obtener la ruta real tanto en el envío como en la selección del loader. Se reemplaza el mensaje persistente por formulario en cada intento; respuestas 422 y errores JSON del servidor muestran su mensaje, 401/403/404 tienen explicación específica. Los resultados inciertos mantienen bloqueo hasta consultar registros. Diagnóstico de preparación/respuesta en consola sin datos del formulario. QA pendiente: asignar correlativos 11–20 si siguen disponibles, repetir con rango inválido, ventas, cortesías, liquidaciones y comprobar una sola alerta. No se ejecutó el entorno local.

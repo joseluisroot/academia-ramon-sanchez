@@ -5,6 +5,7 @@
  const safe=(value,pattern)=>{const u=new URL(value,location.href);if(u.origin!==location.origin||!pattern.test(u.pathname))throw Error('Ruta inválida');return u;};
  const viewPattern=/\/tickets\/eventos(?:\/[1-9][0-9]*(?:\/(?:emision|ventas|supervision|acceso))?)?\/?$/;
  const actionPattern=/\/tickets\/eventos(?:\/[1-9][0-9]*(?:\/(?:tipos(?:\/[1-9][0-9]*(?:\/eliminar)?)?|estado|emision(?:\/preview|\/lotes\/[1-9][0-9]*\/imprimir)?|ventas|supervision|acceso\/configurar))?)?\/?$/;
+ const formEndpoint=form=>{const raw=form.getAttribute('action');if(!raw)throw Error('Formulario sin destino configurado');return new URL(raw,location.href);};
  const csrf=value=>{if(value){const name=document.getElementById('contenido')?.dataset.csrfName;document.querySelectorAll('input[type=hidden]').forEach(i=>{if(i.name===name)i.value=value;});}};
  async function refresh(url){
    const res=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'text/html'}});
@@ -20,7 +21,7 @@
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=match?match[1]:fallback;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
  function context(form){
-   const action=form.elements.namedItem('action')?.value, kind=form.dataset.downloadKind, path=new URL(form.action).pathname;
+   const action=form.elements.namedItem('action')?.value, kind=form.dataset.downloadKind, path=formEndpoint(form).pathname;
    const titles={assign:'Distribuyendo tarjetas',close:'Cerrando evento',sale:'Registrando ventas',courtesy:'Registrando cortesías',return:'Devolviendo tarjetas'};
    const bulk=Number(form.elements.namedItem('last')?.value)-Number(form.elements.namedItem('first')?.value)+1>1;
    if(kind)return [kind==='preview'?'Preparando muestra':'Preparando tus tarjetas',true];
@@ -34,17 +35,19 @@
    form?.setAttribute('aria-busy','true');return ()=>{form?.removeAttribute('aria-busy');if(button){button.replaceChildren(...original);button.disabled=false;}};
  }
  function persistent(form,message){
-   const node=document.createElement('p');node.className='tickets-feedback is-error';node.setAttribute('role','alert');node.textContent=message;
+   const root=form||document.getElementById('contenido');root.querySelectorAll(':scope > [data-ars-operation-error]').forEach(el=>el.remove());
+   const node=document.createElement('p');node.dataset.arsOperationError='true';node.className='tickets-feedback is-error';node.setAttribute('role','alert');node.textContent=message;
    if(uncertain){const a=document.createElement('a');a.href=location.href;a.textContent=' Actualizar y consultar registros';node.append(a);}
-   (form||document.getElementById('contenido')).prepend(node);
+   root.prepend(node);
  }
  document.addEventListener('submit',async e=>{
    const form=e.target;if(!(form instanceof HTMLFormElement)||!form.dataset.arsAjax)return;
    e.preventDefault();if(busy||uncertain)return;busy=true;
+   form.querySelectorAll(':scope > [data-ars-operation-error]').forEach(el=>el.remove());
    let unlock=()=>{},close=()=>{},timer,attempted=false,committed=false;
    const kind=form.dataset.downloadKind,button=e.submitter||form.querySelector('button[type=submit],button:not([type])');
    try{
-     const endpoint=safe(location.href,viewPattern),action=safe(form.action,actionPattern);
+     const endpoint=safe(location.href,viewPattern),action=safe(formEndpoint(form),actionPattern);
      const op=form.elements.namedItem('action')?.value;
      const extra={revoke:'¿Revocar la autorización de este operador?',disable_point:'¿Deshabilitar este puesto de acceso?'};
      const question=form.dataset.confirm||extra[op];
@@ -63,16 +66,18 @@
        clearTimeout(timer);close();notify.success('PDF generado. Descarga iniciada.');return;
      }
      if(kind==='preview'&&!res.ok){clearTimeout(timer);close();notify.error('No se pudo generar la muestra.');return;}
-     if(!type.includes('application/json'))throw Error('Respuesta no confirmada');
+     if(res.status===403||res.status===404||res.status===401){clearTimeout(timer);close();const msg=res.status===404?'La operación no está disponible. Verifica el evento y la ruta.':'La sesión o los permisos no permiten esta operación. Actualiza la página e inicia sesión si corresponde.';persistent(form,msg);notify.error(msg);return;}
+     if(!type.includes('application/json'))throw Error('El servidor no devolvió una respuesta JSON válida (HTTP '+res.status+').');
      const data=await res.json();csrf(data.csrf);
      if(res.status===422){clearTimeout(timer);close();persistent(form,data.message||'Verifica los datos.');notify.error(data.message||'Verifica los datos.');return;}
-     if(!res.ok||data.ok!==true)throw Error('Respuesta no confirmada');
+     if(!res.ok||data.ok!==true){clearTimeout(timer);close();uncertain=kind!=='preview';const msg=typeof data.message==='string'?data.message:'El servidor no pudo confirmar la operación (HTTP '+res.status+').';persistent(form,msg);notify.error(msg);return;}
      committed=true;const target=safe(data.url,viewPattern);await refresh(endpoint);
      clearTimeout(timer);close();notify.success(data.message||'Cambios guardados.');
      if(target.pathname!==endpoint.pathname){const a=document.createElement('a');a.href=target.href;a.textContent='Abrir evento creado';const notice=document.createElement('p');notice.className='tickets-feedback is-success';notice.append('Evento creado correctamente. ',a);document.getElementById('contenido').prepend(notice);}
    }catch(err){
      clearTimeout(timer);close();uncertain=attempted&&kind!=='preview';
-     const msg=committed?'La operación fue registrada, pero no se pudo actualizar la vista. Consulta el historial.':attempted?'No se pudo confirmar la respuesta. Consulta los registros antes de reintentar.':'No se pudo iniciar la operación.';
+     const msg=committed?'La operación fue registrada, pero no se pudo actualizar la vista. Consulta el historial.':attempted?'No se pudo confirmar la respuesta. Consulta los registros antes de reintentar.':'No se pudo iniciar la operación. Verifica que la pantalla esté actualizada y vuelve a intentarlo.';
+     console.error('[ARS AJAX] '+(attempted?'Respuesta o actualización':'Preparación de solicitud'),err instanceof Error?err.message:'Error inesperado');
      persistent(form.isConnected?form:null,msg);notify.error(msg);
    }finally{clearTimeout(timer);close();unlock();busy=false;}
  },true);
