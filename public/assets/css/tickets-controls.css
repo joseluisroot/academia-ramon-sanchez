@@ -34,3 +34,18 @@
 .ars-admin .tickets-table-scroll:not(.ars-event-list .tickets-table-scroll){overflow-x:auto}
 }
 @media print{.ars-admin .tickets-table-scroll{overflow:visible}.ars-admin .ars-server-pagination{display:none!important}.ars-admin .tickets-table td{white-space:normal}}
+
+/* Shared expandable operation surface — native details/summary. */
+.ars-operation-list{display:grid;gap:10px;margin-top:18px;min-width:0}
+.ars-operation-card{border:1px solid #dbe3ee;background:#fff;border-radius:12px;min-width:0;box-shadow:0 1px 2px #071b4906}
+.ars-operation-summary{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:14px;min-height:72px;padding:12px 16px;cursor:pointer;list-style:none;border-radius:11px;color:#071b49}
+.ars-operation-summary::-webkit-details-marker{display:none}.ars-operation-summary::marker{content:''}
+.ars-operation-summary:hover{background:#f8fafc}.ars-operation-summary:focus-visible{outline:3px solid #b87800;outline-offset:3px}
+.ars-operation-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#eaf1fb;color:#124b9a;font-size:18px}
+.ars-operation-copy{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}.ars-operation-copy strong{font-size:14px;font-weight:650;line-height:1.4}.ars-operation-copy small{font-size:12px;line-height:1.45;color:#475569}
+.ars-operation-chevron{color:#64748b;transition:transform .15s ease}.ars-operation-card[open]{border-color:#a5bddb}.ars-operation-card[open]>.ars-operation-summary{background:#eff5fb;border-radius:11px 11px 0 0}.ars-operation-card[open] .ars-operation-chevron{transform:rotate(180deg);color:#124b9a}
+.ars-operation-body{padding:20px;border-top:1px solid #dbe3ee}.ars-operation-body .tickets-form{max-width:760px;width:100%;margin:0}.ars-operation-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}.ars-operation-body .tickets-form>button{justify-self:start}
+@media(max-width:600px){.ars-operation-summary{grid-template-columns:40px minmax(0,1fr) 18px;gap:10px;padding:12px;min-height:70px}.ars-operation-icon{width:40px;height:40px;font-size:16px}.ars-operation-body{padding:12px}.ars-operation-body .tickets-form>button{width:100%}}
+@media(max-width:380px){.ars-operation-range{grid-template-columns:1fr}.ars-operation-summary{gap:8px;padding:10px}.ars-operation-copy small{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ars-operation-chevron{transition:none}}
+@media print{.ars-operation-list{display:none!important}}
