@@ -34,18 +34,23 @@ final class Workspace extends BaseController
         $canManage = $user->inGroup('institutional_admin') && $user->can('events.manage');
         $counts = [];
         $recent = [];
+        $upcoming = null;
+        $now = gmdate('Y-m-d H:i:s');
         if ($canManage) {
             $db = db_connect();
             foreach ($db->table('events')->select('status, COUNT(*) AS quantity')->groupBy('status')->get()->getResultArray() as $row) {
                 $counts[$row['status']] = (int) $row['quantity'];
             }
-            $recent = $db->table('events')->select('id,name,status,venue,starts_at,capacity')->orderBy('starts_at','DESC')->limit(5)->get()->getResultArray();
+            $recent = $db->table('events')->select('id,name,status,venue,starts_at,capacity')->orderBy('created_at','DESC')->orderBy('id','DESC')->limit(5)->get()->getResultArray();
+            $upcoming = $db->table('events')->select('id,name,status,venue,starts_at,capacity')->whereIn('status',['DRAFT','OPEN'])->where('starts_at >=',$now)->orderBy('starts_at')->orderBy('id')->get()->getRowArray();
         }
         return $response->setBody(view('app/tickets/workspace', [
             'accessEvents' => $events,
             'canManageEvents' => $canManage,
             'eventCounts' => $counts,
             'recentEvents' => $recent,
+            'upcomingEvent' => $upcoming,
+            'nowUtc' => $now,
             'canValidate' => $user->can('tickets.validate'),
             'username' => (string) ($user->username ?? 'Operador'),
         ]));

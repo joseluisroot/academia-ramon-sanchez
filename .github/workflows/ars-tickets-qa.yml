@@ -6,6 +6,7 @@ on:
       - 'fix/ars-access-pwa-installability'
       - 'feature/ars-tickets'
       - 'feature/ars-tickets-responsive-shell'
+      - 'feature/ars-tickets-dashboard-experience'
       - 'develop/ars-tickets-*'
   pull_request:
     branches:
