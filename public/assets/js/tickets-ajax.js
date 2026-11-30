@@ -36,23 +36,25 @@
  }
  function persistent(form,message){
    const root=form||document.getElementById('contenido');root.querySelectorAll(':scope > [data-ars-operation-error]').forEach(el=>el.remove());
-   const node=document.createElement('p');node.dataset.arsOperationError='true';node.className='tickets-feedback is-error';node.setAttribute('role','alert');node.textContent=message;
-   if(uncertain){const a=document.createElement('a');a.href=location.href;a.textContent=' Actualizar y consultar registros';node.append(a);}
+   const node=document.createElement('p');node.dataset.arsOperationError='true';node.className='tickets-feedback is-error'+(uncertain?' ars-operation-pending':'');node.setAttribute('role','alert');node.textContent=message;
+   if(uncertain){const a=document.createElement('a');a.href=location.href;a.textContent='Actualizar y consultar registros';a.className='ars-operation-recovery';node.append(document.createElement('br'),a);}
    root.prepend(node);
  }
  document.addEventListener('submit',async e=>{
    const form=e.target;if(!(form instanceof HTMLFormElement)||!form.dataset.arsAjax)return;
-   e.preventDefault();if(busy||uncertain)return;busy=true;
+   e.preventDefault();if(busy)return;if(uncertain){notify.warning('Hay una operación pendiente de verificación. Actualiza y consulta los registros antes de continuar.');return;}busy=true;
    form.querySelectorAll(':scope > [data-ars-operation-error]').forEach(el=>el.remove());
    let unlock=()=>{},close=()=>{},timer,attempted=false,committed=false;
    const kind=form.dataset.downloadKind,button=e.submitter||form.querySelector('button[type=submit],button:not([type])');
    try{
      const endpoint=safe(location.href,viewPattern),action=safe(formEndpoint(form),actionPattern);
      const op=form.elements.namedItem('action')?.value;
+     const danger=['cancel','close','revoke','disable_point'].includes(op)||action.pathname.endsWith('/eliminar')||(action.pathname.endsWith('/estado')&&form.elements.namedItem('status')?.value==='CANCELLED');
      const extra={revoke:'¿Revocar la autorización de este operador?',disable_point:'¿Deshabilitar este puesto de acceso?'};
      const question=form.dataset.confirm||extra[op];
-     if(question&&!(await notify.confirm(question,{title:form.dataset.confirmTitle||(kind==='official'?'Confirmar impresión oficial':undefined),confirmText:form.dataset.confirmText||(kind==='official'?'Generar PDF':undefined),danger:['cancel','close','revoke','disable_point'].includes(op)})))return;
+     if(question&&!(await notify.confirm(question,{title:form.dataset.confirmTitle||(kind==='official'?'Confirmar impresión oficial':undefined),confirmText:form.dataset.confirmText||(kind==='official'?'Generar PDF':undefined),danger})))return;
      if(!form.reportValidity())return;
+     if(navigator.onLine===false){const msg='Sin conexión. No se envió la operación. Verifica tu conexión e inténtalo nuevamente.';persistent(form,msg);notify.warning(msg);return;}
      const body=new FormData(form);if(e.submitter?.name)body.append(e.submitter.name,e.submitter.value);
      const [title,overlay]=context(form);unlock=lock(button,form,title);
      if(overlay){if(!window.Swal){notify.error('SweetAlert2 no disponible. Actualiza la página.');return;}timer=setTimeout(()=>{close=notify.loading(title,'Estamos procesando tu solicitud. No cierres esta ventana.');},300);}
@@ -64,7 +66,7 @@
      if(kind&&res.ok&&type.includes('application/pdf')){
        const blob=await res.blob();committed=kind==='official';download(blob,res,'ARS-tarjetas.pdf');
        if(committed)await refresh(endpoint);
-       clearTimeout(timer);close();const design=res.headers.get('X-ARS-Template');notify.success(design==='gala-premios-2026-v1'?'PDF de muestra generado: Gala de Premios 2026 — V1.':design==='standard'?'PDF de muestra generado: diseño institucional automático.':'PDF generado. Descarga iniciada.');return;
+       clearTimeout(timer);close();const design=res.headers.get('X-ARS-Template');notify.success(kind==='official'?'PDF oficial generado. Descarga iniciada.':design==='gala-premios-2026-v1'?'PDF de muestra generado: Gala de Premios 2026 — V1.':design==='standard'?'PDF de muestra generado: diseño institucional automático.':'PDF generado. Descarga iniciada.');return;
      }
      if(kind==='preview'&&!res.ok){clearTimeout(timer);close();const msg=[422,503].includes(res.status)&&type.includes('text/plain')?(await res.text()).slice(0,1200):'No se pudo generar la muestra (HTTP '+res.status+').';persistent(form,msg);notify.error(msg);return;}
      if(res.status===403||res.status===404||res.status===401){clearTimeout(timer);close();const msg=res.status===404?'La operación no está disponible. Verifica el evento y la ruta.':'La sesión o los permisos no permiten esta operación. Actualiza la página e inicia sesión si corresponde.';persistent(form,msg);notify.error(msg);return;}

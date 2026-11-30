@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
- const container=()=>{let node=document.getElementById('ars-toast-region');if(!node){node=document.createElement('div');node.id='ars-toast-region';node.setAttribute('aria-live','polite');document.body.append(node);}return node;};
+ const container=()=>{let node=document.getElementById('ars-toast-region');if(!node){node=document.createElement('div');node.id='ars-toast-region';node.setAttribute('aria-label','Notificaciones');document.body.append(node);}return node;};
  const glyphs={success:['fa-circle-check','✓'],error:['fa-circle-xmark','×'],warning:['fa-triangle-exclamation','!'],info:['fa-circle-info','i']};
  const toastIcon=kind=>{
    const [name,symbol]=glyphs[kind]||glyphs.info;
@@ -12,15 +12,15 @@
    return wrap;
  };
  const toast=(icon,message)=>{
-   if(window.Swal)return Swal.fire({toast:true,position:'top-end',titleText:String(message),showConfirmButton:false,showCloseButton:true,closeButtonAriaLabel:'Cerrar notificación',timer:icon==='error'?undefined:4500,timerProgressBar:icon!=='error',customClass:{popup:'ars-swal-toast ars-swal-toast-'+icon,title:'ars-swal-toast-title'},didOpen:popup=>{popup.prepend(toastIcon(icon));}});
-   const item=document.createElement('div');item.className='ars-toast ars-toast-'+icon;item.setAttribute('role',icon==='error'?'alert':'status');const text=document.createElement('span');text.textContent=message;const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar notificación');close.onclick=()=>item.remove();item.append(toastIcon(icon),text,close);container().append(item);if(icon!=='error')setTimeout(()=>item.remove(),4500);
+   // Independent notification region: never replace an active confirmation or loading dialog.
+   const item=document.createElement('div');item.className='ars-toast ars-toast-'+icon;item.setAttribute('role',icon==='error'?'alert':'status');const text=document.createElement('div');text.className='ars-toast-copy';const heading=document.createElement('strong');heading.textContent=({success:'Operación exitosa',error:'Error',warning:'Atención',info:'Información'})[icon]||'Información';const detail=document.createElement('p');detail.textContent=String(message);text.append(heading,detail);const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar notificación');close.onclick=()=>item.remove();item.append(toastIcon(icon),text,close);container().append(item);if(icon==='success'||icon==='info'){let timer;const pause=()=>clearTimeout(timer);const resume=()=>{pause();if(!item.matches(':hover,:focus-within'))timer=setTimeout(()=>item.remove(),6000);};item.addEventListener('mouseenter',pause);item.addEventListener('mouseleave',resume);item.addEventListener('focusin',pause);item.addEventListener('focusout',()=>queueMicrotask(resume));resume();}
  };
  const confirm=async(message,options={})=>{
    if(!window.Swal||typeof Swal.fire!=='function'){
      toast('error','No se pudo cargar SweetAlert2. Actualiza la página antes de continuar.');
      return false;
    }
-   const result=await Swal.fire({icon:'warning',titleText:options.title||'Confirmar operación',text:String(message),showCancelButton:true,confirmButtonText:options.confirmText||'Confirmar',cancelButtonText:'Cancelar',confirmButtonColor:options.danger?'#b91c1c':'#071b49',cancelButtonColor:'#64748b',focusCancel:true,reverseButtons:true,allowOutsideClick:false,customClass:{popup:'ars-swal-dialog',title:'ars-swal-title',htmlContainer:'ars-swal-message',confirmButton:'ars-swal-button',cancelButton:'ars-swal-button'}});
+   const result=await Swal.fire({icon:options.danger?'warning':'question',titleText:options.title||'Confirmar operación',text:String(message),showCancelButton:true,confirmButtonText:options.confirmText||'Confirmar',cancelButtonText:'Cancelar',confirmButtonColor:options.danger?'#b91c1c':'#071b49',cancelButtonColor:'#475569',focusCancel:true,reverseButtons:true,allowOutsideClick:false,returnFocus:true,customClass:{popup:'ars-swal-dialog',actions:'ars-swal-actions',title:'ars-swal-title',htmlContainer:'ars-swal-message',confirmButton:'ars-swal-button',cancelButton:'ars-swal-button'}});
    return result.isConfirmed===true;
  };
  const loading=(title='Procesando solicitud',message='Estamos trabajando. No cierres esta ventana.')=>{
@@ -34,7 +34,7 @@
    const status=document.createElement('p');status.className='ars-processing-status';status.setAttribute('role','status');status.textContent='Procesando de forma segura…';
    content.append(animation,brand,detail,track,status);
    Swal.fire({titleText:String(title),html:content,showConfirmButton:false,showCancelButton:false,showCloseButton:false,allowOutsideClick:false,allowEscapeKey:false,returnFocus:true,backdrop:'rgba(7, 27, 49, .48)',customClass:{popup:'ars-swal-dialog ars-processing-dialog',title:'ars-swal-title'},didOpen:popup=>popup.setAttribute('aria-busy','true')});
-   return ()=>{if(Swal.getPopup()?.classList.contains('ars-processing-dialog'))Swal.close();};
+   const ownPopup=Swal.getPopup();return ()=>{if(ownPopup&&Swal.getPopup()===ownPopup)Swal.close();};
  };
  window.ARS=window.ARS||{};window.ARS.notify={success:m=>toast('success',m),error:m=>toast('error',m),warning:m=>toast('warning',m),info:m=>toast('info',m),confirm,loading};
  document.querySelectorAll('[data-ars-flash]').forEach(el=>toast(el.dataset.arsFlash,el.textContent.trim()));

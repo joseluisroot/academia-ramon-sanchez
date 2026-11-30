@@ -9,6 +9,7 @@ on:
       - 'feature/ars-tickets-dashboard-experience'
       - 'feature/ars-tickets-events-experience'
       - 'feature/ars-tickets-forms-tables'
+      - 'feature/ars-tickets-feedback-interaction'
       - 'develop/ars-tickets-*'
   pull_request:
     branches:

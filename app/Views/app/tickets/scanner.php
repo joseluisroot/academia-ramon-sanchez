@@ -4,7 +4,7 @@
 <link rel="manifest" href="<?= esc(site_url('tickets/acceso/manifest'),'attr') ?>">
 <link rel="apple-touch-icon" href="<?= esc(site_url('tickets/acceso/icon/192').'?v=3','attr') ?>">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<?php foreach(['assets/css/tailwind.css','assets/vendor/fontawesome/css/fontawesome.min.css','assets/vendor/fontawesome/css/solid.min.css','assets/vendor/sweetalert2/sweetalert2.min.css','assets/css/ars-notifications.css'] as $asset): if(is_file(FCPATH.$asset)): ?><link rel="stylesheet" href="<?= esc(base_url($asset),'attr') ?>"><?php endif; endforeach ?>
+<?php foreach(['assets/css/tailwind.css','assets/vendor/fontawesome/css/fontawesome.min.css','assets/vendor/fontawesome/css/solid.min.css','assets/vendor/sweetalert2/sweetalert2.min.css','assets/css/ars-notifications.css'] as $asset): if(is_file(FCPATH.$asset)): ?><link rel="stylesheet" href="<?= esc(base_url($asset).($asset==='assets/css/ars-notifications.css'?'?v=2':''),'attr') ?>"><?php endif; endforeach ?>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css?v=2'),'attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-scanner.css'),'attr') ?>">
 </head><body class="tickets-page ars-scanner">
@@ -35,7 +35,7 @@
 <button type="button" id="ars-next" class="ars-secondary" hidden>Siguiente tarjeta</button></div>
 </form><noscript><p>Activa JavaScript para utilizar el lector.</p></noscript>
 <?php if(is_file(FCPATH.'assets/vendor/sweetalert2/sweetalert2.min.js')): ?><script defer src="<?= esc(base_url('assets/vendor/sweetalert2/sweetalert2.min.js'),'attr') ?>"></script><?php endif ?>
-<script defer src="<?= esc(base_url('assets/js/ars-notifications.js'),'attr') ?>"></script>
+<script defer src="<?= esc(base_url('assets/js/ars-notifications.js?v=2'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/vendor/jsqr/jsQR.js'),'attr') ?>"></script><script defer src="<?= esc(base_url('assets/js/tickets-access.js'),'attr') ?>"></script>
 <?php endif ?>
 <p class="ars-footnote">La verificación no registra asistencia. Solo un ingreso confirmado por el servidor permite el acceso.</p></main></body></html>

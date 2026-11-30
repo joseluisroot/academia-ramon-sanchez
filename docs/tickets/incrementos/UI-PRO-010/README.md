@@ -1,0 +1,5 @@
+# UI-PRO-010 — Feedback & Interaction Experience
+
+Notificaciones independientes de SweetAlert2 para no sustituir diálogos activos, títulos por severidad, errores y advertencias persistentes, éxito e información con pausa al interactuar. Confirmaciones destructivas diferenciadas; modal de carga conserva animación y movimiento reducido, cierre asociado a su propia instancia. Mensaje explícito cuando el navegador indica falta de conexión antes del POST. Ante resultado incierto se mantiene el bloqueo de nuevas mutaciones y enlace de recuperación; no se reintenta automáticamente. PDF oficial y muestra tienen mensajes distintos. Sin cambios de rutas, reglas de negocio, permisos, CSRF ni migraciones. El lector QR comparte estilos/notificaciones, su lógica de validación no cambia.
+
+QA pendiente: confirmación/cancelación, eliminación, emisión y PDF, ventas/cortesías/liquidación, cierre, errores 422/403/503, desconexión antes y después de enviar, recuperación de estado incierto, toast durante modal activo, teclado, movimiento reducido, móvil 320–430, tablet y desktop, lector QR. Probar con datos de ensayo. GitHub Actions no sustituye QA de navegador.

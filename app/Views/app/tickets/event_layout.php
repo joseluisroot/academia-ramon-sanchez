@@ -32,12 +32,12 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 <link rel="stylesheet" href="<?= esc(base_url('assets/vendor/fontawesome/css/fontawesome.min.css'),'attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/vendor/fontawesome/css/solid.min.css'),'attr') ?>">
 <?php endif ?>
-<link rel="stylesheet" href="<?= esc(base_url('assets/css/ars-notifications.css'),'attr') ?>">
-<script defer src="<?= esc(base_url('assets/js/ars-notifications.js'),'attr') ?>"></script>
+<link rel="stylesheet" href="<?= esc(base_url('assets/css/ars-notifications.css?v=2'),'attr') ?>">
+<script defer src="<?= esc(base_url('assets/js/ars-notifications.js?v=2'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-events.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-admin.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-tables.js?v=2'),'attr') ?>"></script>
-<script defer src="<?= esc(base_url('assets/js/tickets-ajax.js'),'attr') ?>"></script>
+<script defer src="<?= esc(base_url('assets/js/tickets-ajax.js?v=2'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-admin-final.js'),'attr') ?>"></script>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-shell.css?v=2'),'attr') ?>">
 <?php if($path==='tickets'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-dashboard.css?v=1'),'attr') ?>"><?php endif ?>
