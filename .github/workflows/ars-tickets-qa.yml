@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - 'release/ars-tickets-*'
+      - 'fix/ars-access-pwa-installability'
       - 'feature/ars-tickets'
   pull_request:
     branches:

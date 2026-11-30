@@ -16,7 +16,7 @@ final class AccessApp extends BaseController
         if(!TicketAvailability::enabled())return $res->setStatusCode(404);
         return $res->setJSON([
             'id'=>site_url('tickets/acceso'),'name'=>'ARS Access','short_name'=>'ARS Access','lang'=>'es',
-            'start_url'=>site_url('tickets/acceso'),'scope'=>site_url('tickets/'),'display'=>'standalone',
+            'start_url'=>site_url('tickets/acceso'),'scope'=>(rtrim(site_url('tickets'),'/').'/'),'display'=>'standalone',
             'background_color'=>'#f8fafc','theme_color'=>'#071b49',
             'icons'=>array_map(static fn($n)=>['src'=>site_url('tickets/acceso/icon/'.$n),'sizes'=>$n.'x'.$n,'type'=>'image/png','purpose'=>'any maskable'],[192,512])
         ])->setContentType('application/manifest+json');
@@ -25,7 +25,7 @@ final class AccessApp extends BaseController
     {
         $res=$this->metadata();
         if(!TicketAvailability::enabled())return $res->setStatusCode(404);
-        return $res->setHeader('Service-Worker-Allowed',parse_url(site_url('tickets/'),PHP_URL_PATH))
+        return $res->setHeader('Service-Worker-Allowed',parse_url((rtrim(site_url('tickets'),'/').'/'),PHP_URL_PATH))
             ->setContentType('application/javascript')->setBody("self.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',()=>{});\n");
     }
     public function icon(int $size):ResponseInterface

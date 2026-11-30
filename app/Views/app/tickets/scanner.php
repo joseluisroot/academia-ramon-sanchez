@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-scanner.css'),'attr') ?>">
 </head><body class="tickets-page ars-scanner">
 <header class="ars-header flex items-center gap-3"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="42" height="42" alt=""><div><strong>ARS Access</strong><small><?= esc($event['name']) ?></small></div><a href="<?= esc(site_url('tickets/acceso'),'attr') ?>" id="ars-exit">Salir</a></header>
-<main class="ars-main" data-worker="<?= esc(site_url('tickets/acceso/worker'),'attr') ?>" data-worker-scope="<?= esc(site_url('tickets/'),'attr') ?>">
+<main class="ars-main" data-worker="<?= esc(site_url('tickets/acceso/worker'),'attr') ?>" data-worker-scope="<?= esc((rtrim(site_url('tickets'),'/').'/'),'attr') ?>">
 <section class="ars-device-tools" aria-label="Herramientas del dispositivo">
 <button type="button" id="ars-install">Instalar aplicación</button>
 <button type="button" id="ars-wake" hidden aria-pressed="false">Mantener pantalla activa</button>
