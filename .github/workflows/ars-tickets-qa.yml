@@ -5,9 +5,12 @@ on:
       - 'release/ars-tickets-*'
       - 'fix/ars-access-pwa-installability'
       - 'feature/ars-tickets'
+      - 'feature/ars-tickets-responsive-shell'
+      - 'develop/ars-tickets-*'
   pull_request:
     branches:
       - 'feature/ars-tickets'
+      - 'develop/ars-tickets-*'
 permissions:
   contents: read
 jobs:
