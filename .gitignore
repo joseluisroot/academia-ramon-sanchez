@@ -138,3 +138,6 @@ _modules/*
 # ARS Tickets - local PDF testing
 /test-tcpdf.php
 /test-tcpdf.pdf
+
+# ARS Tickets - generated hybrid PDF samples
+/writable/ARS-hybrid-*.pdf
