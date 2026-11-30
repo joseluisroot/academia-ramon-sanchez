@@ -13,8 +13,8 @@ final class TicketClock
     {
         if(!$enabled || !in_array($environment,['development','testing'],true)) return null;
         if($allowedEvent<1 || $eventId!==$allowedEvent) return null;
-        if($database==='' || $database!==$allowedDatabase || !preg_match('/(?:^|_)(?:qa|test|testing)(?:_|$)/iD',$database)){
-            throw new InvalidArgumentException('QA requiere una base de datos independiente identificada como qa, test o testing.');
+        if($database==='' || $database!==$allowedDatabase){
+            throw new InvalidArgumentException('QA requiere que la base de datos activa coincida con ARS_TICKETS_QA_DATABASE.');
         }
         $date=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$local,new DateTimeZone('America/El_Salvador'));
         if(!$date || $date->format('Y-m-d H:i:s')!==$local) throw new InvalidArgumentException('Fecha QA inválida: utiliza YYYY-MM-DD HH:MM:SS (El Salvador).');

@@ -1,5 +1,5 @@
 # Simulación temporal QA
-Solo en development/testing, explícitamente habilitada y para un evento y una BD aislada. Crear copia de pruebas con nombre que contenga segmento qa/test/testing separado por guiones bajos; usar datos ficticios y mantener la copia fuera de producción. Configurar .env privado:
+Solo en development/testing, explícitamente habilitada y para un evento y una BD aislada. Usar una base aislada de pruebas con cualquier nombre, incluido academia_ramon_sanchez. El nombre activo debe coincidir exactamente con ARS_TICKETS_QA_DATABASE; esto no demuestra aislamiento por sí solo. Usar datos ficticios y mantener la base fuera de producción. Configurar .env privado:
 ```ini
 CI_ENVIRONMENT = development
 database.default.database = academia_qa

@@ -25,10 +25,14 @@ final class TicketClockTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         TicketClock::resolve('development',true,'ars','ars_qa',6,6,'2026-12-18 17:30:00');
     }
-    public function testNotQaDatabase():void
+    public function testExplicitDatabaseWithoutQaSuffix():void
+    {
+        self::assertSame('2026-12-18 23:30:00',TicketClock::resolve('development',true,'academia_ramon_sanchez','academia_ramon_sanchez',6,6,'2026-12-18 17:30:00'));
+    }
+    public function testEmptyDatabase():void
     {
         $this->expectException(\InvalidArgumentException::class);
-        TicketClock::resolve('development',true,'ars','ars',6,6,'2026-12-18 17:30:00');
+        TicketClock::resolve('development',true,'','',6,6,'2026-12-18 17:30:00');
     }
     public function testInvalidDate():void
     {
