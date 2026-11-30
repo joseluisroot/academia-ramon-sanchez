@@ -58,3 +58,7 @@
 @media(max-width:1150px){.ars-admin .ars-inventory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ars-admin .ars-inventory-filters{grid-template-columns:1fr;padding:12px}.ars-inventory-actions>*{flex:1}.ars-inventory-footer{align-items:flex-start;flex-direction:column}.ars-server-pagination{max-width:100%}}
 @media print{.ars-inventory-filters,.ars-inventory-footer{display:none!important}}
+
+/* Final QA: constrained inputs, wrapping controls and visible focus. */
+.ars-admin .tickets-form input[type=datetime-local]{width:100%;min-width:0}.ars-admin .ars-inventory-actions{min-width:0}.ars-admin .ars-inventory-actions>*{max-width:100%;white-space:normal}.ars-admin .ars-operation-summary:focus-visible{outline-offset:2px}.ars-admin .ars-server-pagination span.ars-page-button{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:380px){.ars-admin .ars-inventory-actions{display:grid;grid-template-columns:1fr}.ars-admin .ars-inventory-actions>*{width:100%}}

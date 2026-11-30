@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers\App\Tickets;
 use App\Controllers\BaseController;
-use App\Services\Tickets\{CommerceService,TicketAvailability};
+use App\Services\Tickets\{CommerceService,TicketAvailability,InventoryPagination};
 use CodeIgniter\HTTP\ResponseInterface;
 use InvalidArgumentException;
 use Throwable;
@@ -48,12 +48,11 @@ final class Commerce extends BaseController
         if(is_string($serial)&&ctype_digit($serial))$query->where('t.serial_number',(int)$serial);
         if(is_string($status)&&in_array($status,['CREATED','PRINTED','ASSIGNED','SOLD','REDEEMED','CANCELLED'],true))$query->where('t.status',$status);
         $rawSize=$this->request->getGet('per_page');
-        $perPage=is_string($rawSize)&&in_array($rawSize,['10','25','50','100'],true)?(int)$rawSize:10;
+        $perPage=InventoryPagination::size($rawSize);
         $totalRows=(clone $query)->countAllResults();
-        $pages=max(1,(int)ceil($totalRows/$perPage));
-        $rawPage=$this->request->getGet('page');
-        $page=max(1,min($pages,is_string($rawPage)&&ctype_digit($rawPage)?(int)$rawPage:1));
-        $rows=$query->orderBy('t.serial_number')->limit($perPage,($page-1)*$perPage)->get()->getResultArray();
+        $pagination=InventoryPagination::resolve($totalRows,$perPage,$this->request->getGet('page'));
+        $pages=$pagination['pages'];$page=$pagination['page'];
+        $rows=$query->orderBy('t.serial_number')->limit($perPage,$pagination['offset'])->get()->getResultArray();
         return $this->response->setBody(view('app/tickets/commerce',compact('event','sellers','counts','totals','sales','settlements','rows','serial','status','page','perPage','totalRows','pages')));
     }
     public function mutate(int $id):ResponseInterface

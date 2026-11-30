@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css?v=2'),'attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-scanner.css'),'attr') ?>">
 </head><body class="tickets-page ars-scanner">
-<header class="ars-header flex items-center gap-3"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="42" height="42" alt=""><div><strong>ARS Access</strong><small><?= esc($event['name']) ?></small></div><a href="<?= esc(site_url('tickets/acceso'),'attr') ?>" id="ars-exit" class="ars-back-link ars-back-link-inverse"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Salir</span></a></header>
+<header class="ars-header flex items-center gap-3"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="42" height="42" alt=""><div><strong>ARS Access</strong><small><?= esc($event['name']) ?></small></div><?= view('app/tickets/components/back_link',['href'=>site_url('tickets/acceso'),'label'=>'Salir','id'=>'ars-exit','inverse'=>true]) ?></header>
 <main class="ars-main" data-worker="<?= esc(site_url('tickets/acceso/worker'),'attr') ?>" data-worker-scope="<?= esc((rtrim(site_url('tickets'),'/').'/'),'attr') ?>">
 <section class="ars-device-tools" aria-label="Herramientas del dispositivo">
 <button type="button" id="ars-install">Instalar aplicación</button>

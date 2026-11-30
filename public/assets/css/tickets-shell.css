@@ -61,3 +61,7 @@
 .ars-admin .ars-event-hero{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:20px;overflow-wrap:anywhere}
 .ars-event-hero .ars-back-link{margin-bottom:14px}.ars-event-hero .tickets-kicker{display:block}.ars-event-hero p{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @media(max-width:600px){.ars-admin .ars-event-hero{padding:16px}.ars-admin .ars-event-hero h1{font-size:24px}}
+
+/* Final responsive guardrails. */
+.ars-account-trigger,.ars-account-copy,.ars-topbar-start{min-width:0}.ars-account-panel{max-height:calc(100dvh - 90px);overflow:auto}.ars-admin .ars-sidebar{height:100vh;height:100dvh}.ars-admin .ars-content>section{min-width:0}.ars-admin .ars-event-hero h1{overflow-wrap:anywhere}
+@media(max-width:1023px){.ars-admin .ars-sidebar{padding-bottom:max(16px,env(safe-area-inset-bottom))}}
