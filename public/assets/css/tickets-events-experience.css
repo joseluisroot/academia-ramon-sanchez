@@ -1,0 +1,46 @@
+/* UI-PRO-008: scoped to event list and configuration. */
+.ars-events-heading .tickets-action,.ars-event-config button,.ars-create button{gap:9px}
+.ars-events-overview{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.ars-events-overview .ars-metric{padding:16px;border-top:3px solid #dbe8f7}
+.ars-events-overview .ars-metric:nth-child(2){border-top-color:#86c5a1}
+.ars-events-overview .ars-metric:nth-child(3){border-top-color:#e9c27d}
+.ars-events-filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end}
+.ars-event-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #d7e0eb;border-radius:9px;padding:9px 13px;background:white;color:#124b9a;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
+.ars-event-secondary:hover{background:#eff5fb;border-color:#a5bddb}
+.ars-event-empty:not([hidden]){display:grid;justify-items:center;gap:12px;padding:24px 12px;margin:12px 0;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;color:#475569;text-align:center}
+.ars-event-empty i{font-size:24px;color:#124b9a}
+.ars-create summary{min-height:44px;color:#071b49;scroll-margin-top:16px}
+.ars-create summary i{margin-right:8px}
+.ars-create[open] summary{margin-bottom:14px}
+.ars-admin .ars-event-form .ars-event-wide{grid-column:1/-1}
+.ars-event-hint{padding:12px;background:#eff5fb;color:#334155;border-radius:8px;line-height:1.5}
+.ars-admin .ars-event-hero{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:20px;overflow-wrap:anywhere}
+.ars-event-back{display:inline-flex;align-items:center;min-height:44px;color:#124b9a;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:12px}
+.ars-event-hero .tickets-kicker{display:block}
+.ars-event-hero p{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ars-event-metrics{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+.ars-event-readonly{background:#f1f5f9;color:#334155;padding:12px;border-radius:9px}
+.ars-event-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}
+.ars-event-facts>div{border:1px solid #e2e8f0;background:#f8fafc;border-radius:9px;padding:12px;min-width:0}
+.ars-event-facts dt{font-size:12px;color:#475569}.ars-event-facts dd{margin:5px 0 0;font-weight:600;color:#071b49;overflow-wrap:anywhere}
+.ars-event-state{border-left:3px solid #d8a74f!important}
+@media(max-width:900px){.ars-events-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.ars-events-filters button{justify-self:start}}
+@media(max-width:600px){
+.ars-events-heading .tickets-action{width:100%}.ars-events-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ars-events-filters,.ars-event-facts{grid-template-columns:1fr}.ars-events-filters button{width:100%}
+.ars-event-list .tickets-table-scroll{border:0;overflow:visible}
+.ars-event-list .tickets-table,.ars-event-list .tickets-table tbody{display:block;width:100%}
+.ars-event-list .tickets-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ars-event-list .tickets-table tr[data-event-row]{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:12px;margin-bottom:10px}
+.ars-event-list .tickets-table td{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;text-align:right}
+.ars-event-list .tickets-table td::before{content:attr(data-label);font-size:12px;color:#475569;text-align:left;flex:none}
+.ars-event-list .tickets-table td:first-child{display:block;text-align:left;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+.ars-event-list .tickets-table td:first-child::before,.ars-event-list .tickets-table td:last-child::before{display:none}
+.ars-event-list .tickets-table td:last-child>a{width:100%}
+.ars-event-list .ars-pagination{max-width:100%}
+.ars-admin .ars-event-hero{padding:16px}
+.ars-admin .ars-event-hero h1{font-size:24px}
+.ars-admin .ars-event-form button{width:100%}
+}
+@media(max-width:359px){.ars-events-overview,.ars-admin .ars-event-metrics{grid-template-columns:1fr}}
+@media print{.ars-event-back,.ars-event-secondary{display:none!important}.ars-event-list .tickets-table thead{position:static;width:auto;height:auto;clip-path:none}.ars-event-list .tickets-table{display:table}.ars-event-list .tickets-table tbody{display:table-row-group}.ars-event-list .tickets-table tr[data-event-row]{display:table-row}.ars-event-list .tickets-table td{display:table-cell}.ars-event-list .tickets-table td::before{display:none}}

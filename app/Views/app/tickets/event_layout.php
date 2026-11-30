@@ -41,6 +41,7 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 <script defer src="<?= esc(base_url('assets/js/tickets-admin-final.js'),'attr') ?>"></script>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-shell.css?v=1'),'attr') ?>">
 <?php if($path==='tickets'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-dashboard.css?v=1'),'attr') ?>"><?php endif ?>
+<?php if(preg_match('~^tickets/eventos(?:/[1-9][0-9]*)?$~D',$path)): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-events-experience.css?v=1'),'attr') ?>"><?php endif ?>
 </head><body class="tickets-page ars-admin">
 <a class="ars-skip" href="#contenido">Saltar al contenido</a>
 <div class="ars-shell">
