@@ -82,17 +82,25 @@
      persistent(form.isConnected?form:null,msg);notify.error(msg);
    }finally{clearTimeout(timer);close();unlock();busy=false;}
  },true);
- document.addEventListener('click',async e=>{
-   const attendance=e.target.closest('[data-ars-attendance-refresh]');
-   if(attendance){
-     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-     e.preventDefault();if(busy)return;busy=true;
-     const original=Array.from(attendance.childNodes),panel=document.getElementById('ars-attendance');
-     attendance.setAttribute('aria-disabled','true');panel?.setAttribute('aria-busy','true');
-     const spin=document.createElement('span');spin.className='ars-button-spinner';spin.setAttribute('aria-hidden','true');attendance.replaceChildren(spin,document.createTextNode(' Actualizando…'));
+
+ let liveEnabled=true,liveBusy=false;
+ function paintLive(message,error=false){
+   const toggle=document.getElementById('ars-live-toggle'),state=document.getElementById('ars-live-state');
+   if(toggle){toggle.setAttribute('aria-pressed',String(liveEnabled));toggle.textContent=liveEnabled?'Pausar actualización automática':'Reanudar actualización automática';}
+   if(state){state.textContent=message||(liveEnabled?'Actualización cada 10 segundos':'Actualización automática pausada');state.dataset.stale=String(error);}
+ }
+ async function attendanceRefresh(manual=false){
+   const attendance=document.querySelector('[data-ars-attendance-refresh]'),panel=document.getElementById('ars-attendance');
+   if(!attendance||!panel||busy||liveBusy||(!manual&&(!liveEnabled||document.hidden)))return;
+   if(!navigator.onLine){paintLive('Sin conexión · datos anteriores',true);return;}
+   liveBusy=true;
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+   const original=Array.from(attendance.childNodes);
+   attendance.setAttribute('aria-disabled','true');panel.setAttribute('aria-busy','true');
+   if(manual){const spin=document.createElement('span');spin.className='ars-button-spinner';attendance.replaceChildren(spin,document.createTextNode(' Actualizando…'));}
      try{
        const url=safe(attendance.href,/\/tickets\/eventos\/[1-9][0-9]*\/acceso\/?$/);url.searchParams.set('partial','attendance');
-       const res=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}});
+       const res=await fetch(url,{signal:controller.signal,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}});
        if(!res.ok||res.redirected||!(res.headers.get('content-type')||'').includes('application/json'))throw Error('Consulta no disponible');
        const data=await res.json();
        const replacements=[['ars-attendance',data.metrics],['ars-attendance-history',data.history]].map(([id,html])=>{
@@ -100,14 +108,23 @@
          const next=new DOMParser().parseFromString(html,'text/html').getElementById(id),current=document.getElementById(id);
          if(!next||!current)throw Error('Sección no disponible');next.querySelectorAll('script').forEach(el=>el.remove());return [current,next];
        });
+       if(!panel?.isConnected||controller.signal.aborted)return;
        replacements.forEach(([current,next])=>current.replaceWith(next));
        document.dispatchEvent(new CustomEvent('ars:content',{detail:{root:document.getElementById('ars-attendance-history')}}));
-       document.querySelector('[data-ars-attendance-refresh]')?.focus({preventScroll:true});
-       notify.success('Asistencia actualizada.');
-     }catch(err){notify.error('No se pudo actualizar la asistencia. Se conservan los últimos datos disponibles. Verifica la conexión o la sesión.');}
-     finally{attendance.replaceChildren(...original);attendance.removeAttribute('aria-disabled');panel?.removeAttribute('aria-busy');busy=false;}
-     return;
-   }
+       paintLive('Actualizado correctamente');
+       if(manual){document.querySelector('[data-ars-attendance-refresh]')?.focus({preventScroll:true});notify.success('Asistencia actualizada.');}
+     }catch(err){if(panel?.isConnected){paintLive('Datos sin actualizar · verifica conexión o sesión',true);if(manual)notify.error('No se pudo actualizar la asistencia. Se conservan los últimos datos disponibles.');}}
+     finally{attendance.replaceChildren(...original);attendance.removeAttribute('aria-disabled');panel?.removeAttribute('aria-busy');clearTimeout(timeout);liveBusy=false;}
+
+ }
+ document.addEventListener('ars:content',()=>paintLive());
+ window.addEventListener('offline',()=>paintLive('Sin conexión · datos anteriores',true));
+ window.addEventListener('online',()=>attendanceRefresh());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)attendanceRefresh();});
+ setInterval(()=>attendanceRefresh(),10000);
+ document.addEventListener('click',async e=>{
+   const toggle=e.target.closest('#ars-live-toggle');if(toggle){liveEnabled=!liveEnabled;paintLive();if(liveEnabled)attendanceRefresh();return;}
+   const attendance=e.target.closest('[data-ars-attendance-refresh]');if(attendance){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();attendanceRefresh(true);return;}
    const print=e.target.closest('#ars-report-print');if(print){if(!busy)window.print();return;}
    const a=e.target.closest('[data-ars-export]');if(!a)return;e.preventDefault();if(busy)return;busy=true;
    let close=()=>{},timer;
