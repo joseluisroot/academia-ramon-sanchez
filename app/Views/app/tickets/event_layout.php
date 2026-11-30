@@ -22,7 +22,7 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 ?>
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071b49"><title><?= esc($title) ?> · ARS Tickets</title>
 <?php if(is_file(FCPATH.'assets/css/tailwind.css')): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tailwind.css'),'attr') ?>"><?php endif ?>
-<link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css'),'attr') ?>">
+<link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css?v=2'),'attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-admin.css'),'attr') ?>">
 <?php if(is_file(FCPATH.'assets/vendor/sweetalert2/sweetalert2.min.js') && is_file(FCPATH.'assets/vendor/sweetalert2/sweetalert2.min.css')): ?>
 <link rel="stylesheet" href="<?= esc(base_url('assets/vendor/sweetalert2/sweetalert2.min.css'),'attr') ?>">
@@ -39,9 +39,9 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 <script defer src="<?= esc(base_url('assets/js/tickets-tables.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-ajax.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-admin-final.js'),'attr') ?>"></script>
-<link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-shell.css?v=1'),'attr') ?>">
+<link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-shell.css?v=2'),'attr') ?>">
 <?php if($path==='tickets'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-dashboard.css?v=1'),'attr') ?>"><?php endif ?>
-<?php if(preg_match('~^tickets/eventos(?:/[1-9][0-9]*)?$~D',$path)): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-events-experience.css?v=1'),'attr') ?>"><?php endif ?>
+<?php if(preg_match('~^tickets/eventos(?:/[1-9][0-9]*)?$~D',$path)): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-events-experience.css?v=2'),'attr') ?>"><?php endif ?>
 </head><body class="tickets-page ars-admin">
 <a class="ars-skip" href="#contenido">Saltar al contenido</a>
 <div class="ars-shell">

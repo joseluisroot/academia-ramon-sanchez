@@ -14,10 +14,6 @@
 .ars-create[open] summary{margin-bottom:14px}
 .ars-admin .ars-event-form .ars-event-wide{grid-column:1/-1}
 .ars-event-hint{padding:12px;background:#eff5fb;color:#334155;border-radius:8px;line-height:1.5}
-.ars-admin .ars-event-hero{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:20px;overflow-wrap:anywhere}
-.ars-event-back{display:inline-flex;align-items:center;min-height:44px;color:#124b9a;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:12px}
-.ars-event-hero .tickets-kicker{display:block}
-.ars-event-hero p{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ars-event-metrics{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
 .ars-event-readonly{background:#f1f5f9;color:#334155;padding:12px;border-radius:9px}
 .ars-event-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}
@@ -38,9 +34,7 @@
 .ars-event-list .tickets-table td:first-child::before,.ars-event-list .tickets-table td:last-child::before{display:none}
 .ars-event-list .tickets-table td:last-child>a{width:100%}
 .ars-event-list .ars-pagination{max-width:100%}
-.ars-admin .ars-event-hero{padding:16px}
-.ars-admin .ars-event-hero h1{font-size:24px}
 .ars-admin .ars-event-form button{width:100%}
 }
 @media(max-width:359px){.ars-events-overview,.ars-admin .ars-event-metrics{grid-template-columns:1fr}}
-@media print{.ars-event-back,.ars-event-secondary{display:none!important}.ars-event-list .tickets-table thead{position:static;width:auto;height:auto;clip-path:none}.ars-event-list .tickets-table{display:table}.ars-event-list .tickets-table tbody{display:table-row-group}.ars-event-list .tickets-table tr[data-event-row]{display:table-row}.ars-event-list .tickets-table td{display:table-cell}.ars-event-list .tickets-table td::before{display:none}}
+@media print{.ars-event-secondary{display:none!important}.ars-event-list .tickets-table thead{position:static;width:auto;height:auto;clip-path:none}.ars-event-list .tickets-table{display:table}.ars-event-list .tickets-table tbody{display:table-row-group}.ars-event-list .tickets-table tr[data-event-row]{display:table-row}.ars-event-list .tickets-table td{display:table-cell}.ars-event-list .tickets-table td::before{display:none}}

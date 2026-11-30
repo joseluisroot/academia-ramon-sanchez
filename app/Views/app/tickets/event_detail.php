@@ -6,7 +6,7 @@ $draft=$event['status']==='DRAFT';
 $summary=\App\Services\Tickets\EventPolicy::summary((int)$event['capacity'],$types);
 $statuses=['DRAFT'=>'Borrador','OPEN'=>'Abierto','CLOSED'=>'Cerrado','CANCELLED'=>'Cancelado'];
 ?>
-<section class="tickets-hero ars-event-hero"><a class="ars-event-back" href="<?= esc(site_url('tickets/eventos'),'attr') ?>">← Todos los eventos</a><span class="tickets-kicker">GESTIÓN DE EVENTOS</span><h1><?= esc($event['name']) ?></h1><p><?= esc($event['venue']) ?> · <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($event['starts_at']))) ?> · <?= view('app/tickets/components/status_badge',['status'=>$event['status']]) ?></p></section>
+<section class="tickets-hero ars-event-hero"><?= view('app/tickets/components/back_link',['href'=>site_url('tickets/eventos'),'label'=>'Todos los eventos']) ?><span class="tickets-kicker">GESTIÓN DE EVENTOS</span><h1><?= esc($event['name']) ?></h1><p><?= esc($event['venue']) ?> · <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($event['starts_at']))) ?> · <?= view('app/tickets/components/status_badge',['status'=>$event['status']]) ?></p></section>
 <div class="tickets-metrics ars-event-metrics">
 <?php foreach (['Capacidad total'=>$event['capacity'],'Personas asignadas'=>$summary['assigned'],'Personas disponibles'=>$summary['available'],'Tarjetas configuradas'=>$summary['cards'],'Ingreso potencial (no recaudado)'=>'$'.number_format($summary['cents']/100,2),'Pliegos láser estimados'=>$summary['sheets']] as $label=>$value): ?>
 <div><small><?= esc($label) ?></small><strong><?= esc((string)$value) ?></strong></div>

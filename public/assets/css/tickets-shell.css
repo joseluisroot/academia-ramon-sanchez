@@ -56,3 +56,8 @@
 }
 @media(max-width:359px){.ars-admin .ars-content{padding:10px}.ars-admin .ars-overview,.ars-admin .tickets-metrics{grid-template-columns:1fr}}
 @media print{.ars-drawer-backdrop,.ars-account-panel,.ars-drawer-close{display:none!important}.ars-admin .ars-shell{display:block}}
+
+/* Shared event heading on configuration, issuance, commerce, access and supervision. */
+.ars-admin .ars-event-hero{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin-bottom:20px;overflow-wrap:anywhere}
+.ars-event-hero .ars-back-link{margin-bottom:14px}.ars-event-hero .tickets-kicker{display:block}.ars-event-hero p{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@media(max-width:600px){.ars-admin .ars-event-hero{padding:16px}.ars-admin .ars-event-hero h1{font-size:24px}}

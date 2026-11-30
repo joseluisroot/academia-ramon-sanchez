@@ -1,7 +1,7 @@
 <?= $this->extend('app/tickets/event_layout') ?>
 <?= $this->section('content') ?>
 <?php $url=site_url('tickets/eventos/'.$event['id'].'/acceso');$active=array_filter($points,static fn($p)=>(int)$p['active']===1); ?>
-<section class="tickets-hero"><span class="tickets-kicker">CONTROL DE ACCESO</span><h1><?= esc($event['name']) ?></h1><p>Ventana local: <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($event['access_from']))) ?> — <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($event['access_to']))) ?> · <?= esc($event['status']) ?></p></section>
+<section class="tickets-hero ars-event-hero"><?php if($admin): ?><?= view('app/tickets/components/back_link',['href'=>site_url('tickets/eventos/'.$event['id']),'label'=>'Volver al evento']) ?><?php else: ?><?= view('app/tickets/components/back_link',['href'=>site_url('tickets'),'label'=>'Volver al inicio']) ?><?php endif ?><span class="tickets-kicker">CONTROL DE ACCESO</span><h1><?= esc($event['name']) ?></h1><p>Ventana local: <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($event['access_from']))) ?> — <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($event['access_to']))) ?> · <?= esc($event['status']) ?></p></section>
 <section class="tickets-notice"><h2>Operación en puerta</h2><p>Abre el lector exclusivo para verificar y registrar ingresos desde el celular.</p><p><a class="tickets-action" href="<?= esc($url.'/escaner','attr') ?>">Abrir ARS Access</a></p></section>
 <?php if($admin): ?>
 <?= view('app/tickets/components/attendance_metrics',compact('url','totals','entitlements')) ?>

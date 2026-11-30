@@ -1,8 +1,7 @@
 <?= $this->extend('app/tickets/event_layout') ?>
 <?= $this->section('content') ?>
 <?php $url=site_url('tickets/eventos/'.$event['id']); ?>
-<p><a href="<?= esc($url,'attr') ?>">Volver al evento</a></p>
-<section class="tickets-hero"><span class="tickets-kicker">EMISIÓN E IMPRESIÓN</span><h1><?= esc($event['name']) ?></h1><p>Generación segura de lotes. Vista previa PDF sin credenciales válidas. Impresión oficial por lote o rango. Las tarjetas deben activarse mediante venta o cortesía antes del ingreso.</p></section>
+<section class="tickets-hero ars-event-hero"><?= view('app/tickets/components/back_link',['href'=>site_url('tickets/eventos/'.$event['id']),'label'=>'Volver al evento']) ?><span class="tickets-kicker">EMISIÓN E IMPRESIÓN</span><h1><?= esc($event['name']) ?></h1><p>Generación segura de lotes. Vista previa PDF sin credenciales válidas. Impresión oficial por lote o rango. Las tarjetas deben activarse mediante venta o cortesía antes del ingreso.</p></section>
 <div class="tickets-metrics"><?php foreach ($types as $type): ?><div><small><?= esc($type['name']) ?></small><strong><?= esc((string)$type['available']) ?> disponibles</strong><p><?= esc((string)$type['issued']) ?> emitidas / <?= esc((string)$type['quota']) ?> cuota</p></div><?php endforeach ?></div>
 <section class="tickets-notice"><h2>Emitir lote</h2>
 <?php if (!$ready): ?><p role="alert">Configura la clave de emisión en el entorno privado antes de continuar.</p><?php elseif ($event['status']!=='OPEN'): ?><p>El evento debe estar abierto para emitir entradas.</p><?php elseif (!array_filter($types,static fn($t)=>$t['available']>0)): ?><p>No hay cuota disponible.</p><?php else: ?>

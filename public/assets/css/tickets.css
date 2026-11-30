@@ -21,3 +21,11 @@
 .tickets-feedback{padding:.85rem 1rem;border:1px solid #a9bbdf;border-radius:.5rem;background:#eef2f9;margin:.5rem 0;overflow-wrap:anywhere}.tickets-feedback.is-error{background:#fff1f2;border-color:#be123c;color:#881337}.tickets-feedback.is-success{background:#ecfdf5;border-color:#15803d;color:#14532d}.tickets-feedback[hidden]{display:none}.tickets-table-scroll{overflow-x:auto}.tickets-table{border-collapse:collapse;width:100%;font-size:.88rem}.tickets-table th,.tickets-table td{text-align:left;padding:.65rem;border-bottom:1px solid #d8e0ed;vertical-align:top}.tickets-table th{background:#eef2f9;white-space:nowrap}.tickets-batch-status{color:#334155;font-size:.9rem}.tickets-form button:disabled{opacity:.55;cursor:wait}
 
 .tickets-nav{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}.tickets-nav a{padding:.45rem}.tickets-form textarea{font:inherit;padding:.65rem;border:1px solid #a9bbdf;border-radius:.4rem;min-height:4rem}@media print{.tickets-header,.tickets-nav,form,button{display:none!important}.tickets-page{background:white}.tickets-shell{width:100%}.tickets-notice{break-inside:auto}.tickets-table-scroll{overflow:visible}.tickets-hero{background:white;color:#071b49;padding:0}.tickets-kicker{color:#071b49}}
+
+/* Shared return navigation across administrative and access screens. */
+.tickets-page .ars-back-link,.tickets-page .ars-back-link:visited{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #dbe3ee;border-radius:9px;background:#fff;color:#124b9a;text-decoration:none;font-size:13px;font-weight:600;line-height:1.35;max-width:100%;box-sizing:border-box}
+.tickets-page .ars-back-link svg{flex:none}.tickets-page .ars-back-link span{overflow-wrap:anywhere}
+.tickets-page .ars-back-link:hover{background:#eff5fb;border-color:#a5bddb;color:#071b49}
+.tickets-page .ars-back-link-inverse,.tickets-page .ars-back-link-inverse:visited{background:transparent;color:white;border-color:#7893bc}
+.tickets-page .ars-back-link-inverse:hover{background:#173b73;color:white}
+@media print{.tickets-page .ars-back-link{display:none!important}}
