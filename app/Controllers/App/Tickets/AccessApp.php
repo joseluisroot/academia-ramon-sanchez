@@ -1,0 +1,56 @@
+<?php
+declare(strict_types=1);
+namespace App\Controllers\App\Tickets;
+use App\Controllers\BaseController;
+use App\Services\Tickets\TicketAvailability;
+use CodeIgniter\HTTP\ResponseInterface;
+final class AccessApp extends BaseController
+{
+    private function metadata():ResponseInterface
+    {
+        return $this->response->setHeader('Cache-Control','no-cache')->setHeader('X-Robots-Tag','noindex,nofollow');
+    }
+    public function manifest():ResponseInterface
+    {
+        $res=$this->metadata();
+        if(!TicketAvailability::enabled())return $res->setStatusCode(404);
+        return $res->setJSON([
+            'id'=>site_url('tickets/acceso'),'name'=>'ARS Access','short_name'=>'ARS Access','lang'=>'es',
+            'start_url'=>site_url('tickets/acceso'),'scope'=>site_url('tickets/'),'display'=>'standalone',
+            'background_color'=>'#f8fafc','theme_color'=>'#071b49',
+            'icons'=>array_map(static fn($n)=>['src'=>site_url('tickets/acceso/icon/'.$n),'sizes'=>$n.'x'.$n,'type'=>'image/png','purpose'=>'any maskable'],[192,512])
+        ])->setContentType('application/manifest+json');
+    }
+    public function worker():ResponseInterface
+    {
+        $res=$this->metadata();
+        if(!TicketAvailability::enabled())return $res->setStatusCode(404);
+        return $res->setHeader('Service-Worker-Allowed',parse_url(site_url('tickets/'),PHP_URL_PATH))
+            ->setContentType('application/javascript')->setBody("self.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',()=>{});\n");
+    }
+    public function icon(int $size):ResponseInterface
+    {
+        $res=$this->metadata();
+        if(!TicketAvailability::enabled()||!in_array($size,[192,512],true))return $res->setStatusCode(404);
+        if(!function_exists('imagecreatetruecolor'))return $res->setStatusCode(503);
+        $im=imagecreatetruecolor($size,$size);
+        $navy=imagecolorallocate($im,7,27,73);$white=imagecolorallocate($im,255,255,255);$gold=imagecolorallocate($im,185,151,66);
+        imagefill($im,0,0,$navy);
+        $rect=static function($x,$y,$w,$h,$c)use($im,$size){imagefilledrectangle($im,(int)($x*$size/192),(int)($y*$size/192),(int)(($x+$w)*$size/192),(int)(($y+$h)*$size/192),$c);};
+        foreach([[43,43,27,8],[43,43,8,27],[122,43,27,8],[141,43,8,27],[43,141,27,8],[43,122,8,27],[122,141,27,8],[141,122,8,27],[69,63,21,21],[102,63,21,21],[69,108,21,21],[102,108,9,9],[114,120,9,9]] as [$x,$y,$w,$h])$rect($x,$y,$w,$h,$white);
+        $rect(52,92,88,8,$gold);
+        ob_start();imagepng($im);$bytes=ob_get_clean();imagedestroy($im);
+        return $res->setContentType('image/png')->setBody($bytes);
+    }
+    public function index():ResponseInterface
+    {
+        $res=$this->response->setHeader('Cache-Control','no-store, private, max-age=0')->setHeader('X-Robots-Tag','noindex,nofollow');
+        if(!TicketAvailability::enabled())return $res->setStatusCode(404);
+        $u=auth()->user();
+        if(!$u||!$u->can('tickets.access')||!$u->can('tickets.validate'))return $res->setStatusCode(403)->setBody('Acceso no autorizado.');
+        $query=db_connect()->table('events e')->select('e.id,e.name,e.venue,e.starts_at')->where('e.status','OPEN');
+        if(!($u->inGroup('institutional_admin')&&$u->can('events.manage')))$query->join('event_users eu','eu.event_id=e.id')->where(['eu.user_id'=>(int)auth()->id(),'eu.capability'=>'tickets.validate','eu.revoked_at'=>null]);
+        $events=$query->orderBy('e.starts_at')->get()->getResultArray();
+        return $res->setBody(view('app/tickets/access_app',compact('events')));
+    }
+}

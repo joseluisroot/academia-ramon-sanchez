@@ -26,6 +26,11 @@ final class TicketAvailability
     {
         $allowed = [
             'tickets' => ['GET'],
+            'tickets/acceso' => ['GET'],
+            'tickets/acceso/manifest' => ['GET'],
+            'tickets/acceso/worker' => ['GET'],
+            'tickets/acceso/icon/192' => ['GET'],
+            'tickets/acceso/icon/512' => ['GET'],
             'login' => ['GET', 'POST'],
             'logout' => ['GET'],
             'login/magic-link' => ['GET', 'POST'],

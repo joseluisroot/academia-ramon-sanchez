@@ -44,6 +44,12 @@ $routes->get('tickets', 'App\\Tickets\\Workspace::index', [
     'filter' => ['session'],
 ]);
 
+// Stable PWA metadata is public; the launch screen requires a session.
+$routes->get('tickets/acceso', 'App\\Tickets\\AccessApp::index', ['filter'=>['session']]);
+$routes->get('tickets/acceso/manifest', 'App\\Tickets\\AccessApp::manifest');
+$routes->get('tickets/acceso/worker', 'App\\Tickets\\AccessApp::worker');
+$routes->get('tickets/acceso/icon/(:num)', 'App\\Tickets\\AccessApp::icon/$1');
+
 // TKT-002: explicit event administration routes.
 $routes->group('tickets/eventos', ['filter' => ['session']], static function (RouteCollection $routes): void {
     $routes->get('', 'App\\Tickets\\Events::index');

@@ -30,6 +30,15 @@ final class TicketAvailabilityTest extends CIUnitTestCase
         }
     }
 
+    public function testStablePwaRoutes(): void
+    {
+        foreach (['tickets/acceso','tickets/acceso/manifest','tickets/acceso/worker','tickets/acceso/icon/192','tickets/acceso/icon/512'] as $path) {
+            $this->assertTrue(TicketAvailability::allowsDuringPrelaunch($path,'GET'));
+            $this->assertFalse(TicketAvailability::allowsDuringPrelaunch($path,'POST'));
+        }
+        $this->assertFalse(TicketAvailability::allowsDuringPrelaunch('tickets/acceso/icon/999','GET'));
+    }
+
     public function testPwaRoutesAreReadOnlyDuringPrelaunch(): void
     {
         foreach (['manifest','worker'] as $route) {

@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071b49"><title>ARS Access</title>
-<link rel="manifest" href="<?= esc(site_url('tickets/eventos/'.$event['id'].'/acceso/manifest'),'attr') ?>">
-<link rel="apple-touch-icon" href="<?= esc(base_url('assets/img/brand/escudo-academia-oficial.png'),'attr') ?>">
+<link rel="manifest" href="<?= esc(site_url('tickets/acceso/manifest'),'attr') ?>">
+<link rel="apple-touch-icon" href="<?= esc(site_url('tickets/acceso/icon/192'),'attr') ?>">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <?php foreach(['assets/css/tailwind.css','assets/vendor/fontawesome/css/fontawesome.min.css','assets/vendor/fontawesome/css/solid.min.css','assets/vendor/sweetalert2/sweetalert2.min.css','assets/css/ars-notifications.css'] as $asset): if(is_file(FCPATH.$asset)): ?><link rel="stylesheet" href="<?= esc(base_url($asset),'attr') ?>"><?php endif; endforeach ?>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css'),'attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-scanner.css'),'attr') ?>">
 </head><body class="tickets-page ars-scanner">
-<header class="ars-header flex items-center gap-3"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="42" height="42" alt=""><div><strong>ARS Access</strong><small><?= esc($event['name']) ?></small></div><a href="<?= esc(site_url($admin?'tickets/eventos/'.$event['id'].'/acceso':'tickets'),'attr') ?>" id="ars-exit">Salir</a></header>
-<main class="ars-main" data-worker="<?= esc(site_url('tickets/eventos/'.$event['id'].'/acceso/worker'),'attr') ?>">
+<header class="ars-header flex items-center gap-3"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="42" height="42" alt=""><div><strong>ARS Access</strong><small><?= esc($event['name']) ?></small></div><a href="<?= esc(site_url('tickets/acceso'),'attr') ?>" id="ars-exit">Salir</a></header>
+<main class="ars-main" data-worker="<?= esc(site_url('tickets/acceso/worker'),'attr') ?>" data-worker-scope="<?= esc(site_url('tickets/'),'attr') ?>">
 <section class="ars-device-tools" aria-label="Herramientas del dispositivo">
-<button type="button" id="ars-install" hidden>Instalar aplicación</button>
+<button type="button" id="ars-install">Instalar aplicación</button>
 <button type="button" id="ars-wake" hidden aria-pressed="false">Mantener pantalla activa</button>
 <button type="button" id="ars-torch" hidden aria-pressed="false">Linterna</button>
 <p id="ars-device-status" role="status"></p>
 </section>
-<script defer src="<?= esc(base_url('assets/js/tickets-pwa.js'),'attr') ?>"></script>
+<script defer src="<?= esc(base_url('assets/js/tickets-pwa.js?v=2'),'attr') ?>"></script>
 <?php if(!empty($qa)): ?><div role="status" class="ars-qa-banner"><strong>Modo QA — NO autoriza ingresos reales</strong><br>Fecha simulada: <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($qa))) ?> · El Salvador<br>Base de pruebas: confirmar consume beneficios de prueba.</div><?php endif ?>
 
 <?php if(!$active): ?><p role="alert" class="tickets-feedback is-error">No hay puestos de acceso activos. Contacta al administrador.</p>
