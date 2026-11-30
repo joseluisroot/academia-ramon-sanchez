@@ -7,6 +7,8 @@
 </head><body class="tickets-page ars-scanner">
 <header class="ars-header flex items-center gap-3"><img src="<?= esc(base_url('assets/img/brand/escudo-oficial.svg'),'attr') ?>" width="42" height="42" alt=""><div><strong>ARS Access</strong><small><?= esc($event['name']) ?></small></div><a href="<?= esc(site_url($admin?'tickets/eventos/'.$event['id'].'/acceso':'tickets'),'attr') ?>" id="ars-exit">Salir</a></header>
 <main class="ars-main">
+<?php if(!empty($qa)): ?><div role="status" class="ars-qa-banner"><strong>Modo QA — NO autoriza ingresos reales</strong><br>Fecha simulada: <?= esc(str_replace('T',' ',\App\Services\Tickets\EventPolicy::local($qa))) ?> · El Salvador<br>Base de pruebas: confirmar consume beneficios de prueba.</div><?php endif ?>
+
 <?php if(!$active): ?><p role="alert" class="tickets-feedback is-error">No hay puestos de acceso activos. Contacta al administrador.</p>
 <?php elseif($event['status']!=='OPEN'): ?><p role="alert" class="tickets-feedback is-error">El evento no está abierto para ingreso.</p>
 <?php else: ?>
@@ -18,7 +20,7 @@
 <p id="ars-camera-message" role="status"></p>
 <details class="ars-manual"><summary class="ars-manual-trigger"><span><i class="fa-solid fa-keyboard" aria-hidden="true"></i> Código manual</span><svg class="ars-manual-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><label>Código de tarjeta<input name="code" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button type="submit" id="ars-verify" class="ars-secondary">Verificar código</button></details>
 </div><div id="ars-result" tabindex="-1" class="tickets-feedback" role="status" aria-live="polite" hidden></div>
-<div id="ars-benefits" hidden><p id="ars-ticket"></p><p class="ars-subtitle">Selecciona las personas presentes. Confirma solo cuando ingresen.</p><div class="ars-people"><label>Adultos<input name="adults" type="number" inputmode="numeric" min="0" max="0" value="0" required></label><label>Alumnos<input name="students" type="number" inputmode="numeric" min="0" max="0" value="0" required></label></div></div><div class="ars-reader-actions" id="ars-reader-actions" hidden><button type="button" id="ars-confirm" hidden>Confirmar ingreso</button>
+<div id="ars-benefits" hidden><p id="ars-ticket"></p><p class="ars-subtitle">Selecciona las personas presentes. Confirma solo cuando ingresen.</p><div class="ars-people"><label>Adultos<input name="adults" type="number" inputmode="numeric" min="0" max="0" value="0" required></label><label>Alumnos<input name="students" type="number" inputmode="numeric" min="0" max="0" value="0" required></label></div></div><div class="ars-reader-actions" id="ars-reader-actions" hidden><button type="button" id="ars-confirm" hidden><?= !empty($qa)?'Confirmar ingreso de prueba':'Confirmar ingreso' ?></button>
 <button type="button" id="ars-retry" hidden>Reintentar misma solicitud</button>
 <button type="button" id="ars-next" class="ars-secondary" hidden>Siguiente tarjeta</button></div>
 </form><noscript><p>Activa JavaScript para utilizar el lector.</p></noscript>

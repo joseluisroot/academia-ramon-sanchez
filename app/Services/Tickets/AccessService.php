@@ -66,9 +66,10 @@ final class AccessService
     public function process(int $event,int $actor,bool $admin,int $point,string $operation,string $code,int $a,int $s,string $request):array
     {
         if(!in_array($operation,['verify','confirm'],true) || !preg_match('/^[a-f0-9]{32}$/D',$request) || strlen($code)>200 || min($a,$s)<0 || max($a,$s)>100)throw new InvalidArgumentException('Solicitud inválida.');
+        $simulated=TicketClock::simulated($this->db,$event);
         $credential=AccessPolicy::credential($code);
-        $payload=hash('sha256',json_encode([$operation,$credential,$a,$s,$point],JSON_THROW_ON_ERROR));
-        return $this->transaction($event,function($e)use($event,$actor,$admin,$point,$operation,$credential,$a,$s,$request,$payload){
+        $payload=hash('sha256',json_encode($simulated===null?[$operation,$credential,$a,$s,$point]:[$operation,$credential,$a,$s,$point,'QA',$simulated],JSON_THROW_ON_ERROR));
+        return $this->transaction($event,function($e)use($event,$actor,$admin,$point,$operation,$credential,$a,$s,$request,$payload,$simulated){
             if(!$this->authorized($event,$actor,$admin))throw new InvalidArgumentException('No tienes autorización para este evento.');
             $p=$this->db->table('event_access_points')->where(['event_id'=>$event,'id'=>$point,'active'=>1])->get()->getRowArray();
             if(!$p)throw new InvalidArgumentException('Punto de acceso no disponible.');
@@ -87,7 +88,7 @@ final class AccessService
                     $info=['serial'=>str_pad((string)$ticket['serial_number'],6,'0',STR_PAD_LEFT),'type'=>$ticket['name'],'status'=>$ticket['status'],'adults'=>$ra,'students'=>$rs];
                     if($ticket['status']==='REDEEMED'){$result='USED';$message='Entrada completamente utilizada.';}
                     elseif($ticket['status']!=='SOLD' || !$ticket['sale_id']){$result='INACTIVE';$message='Tarjeta no activada o anulada.';}
-                    elseif(!AccessPolicy::window($e,$now)){$result='OUTSIDE_WINDOW';$message='El acceso está fuera del horario autorizado o el evento no está abierto.';}
+                    elseif(!AccessPolicy::window($e,$simulated??$now)){$result='OUTSIDE_WINDOW';$message='El acceso está fuera del horario autorizado o el evento no está abierto.';}
                     elseif($ra+$rs===0){$result='USED';$message='No quedan beneficios disponibles.';}
                     elseif($operation==='verify'){$result='VALID';$message='Tarjeta válida. Selecciona personas y confirma el ingreso.';}
                     else{
@@ -98,7 +99,7 @@ final class AccessService
                             $info['adults']=$ra-$a;$info['students']=$rs-$s;
                             if($full){
                                 if(!$this->db->table('tickets')->where(['id'=>$ticket['id'],'status'=>'SOLD'])->update(['status'=>'REDEEMED']) || $this->db->affectedRows()!==1)throw new RuntimeException('Estado modificado.');
-                                $this->insert('ticket_status_history',['ticket_id'=>$ticket['id'],'actor_id'=>$actor,'from_status'=>'SOLD','to_status'=>'REDEEMED','reason'=>'ACCESS_COMPLETE','created_at'=>$now]);
+                                $this->insert('ticket_status_history',['ticket_id'=>$ticket['id'],'actor_id'=>$actor,'from_status'=>'SOLD','to_status'=>'REDEEMED','reason'=>$simulated===null?'ACCESS_COMPLETE':'ACCESS_QA_COMPLETE','created_at'=>$now]);
                                 $info['status']='REDEEMED';
                             }
                         }
@@ -106,8 +107,11 @@ final class AccessService
                 }
             }
             $response=['result'=>$result,'message'=>$message,'ticket'=>$info,'admitted_adults'=>$admittedA,'admitted_students'=>$admittedS];
+            if($simulated!==null) $response+=['qa_mode'=>true,'qa_datetime_utc'=>$simulated];
             $log=$this->insert('ticket_scan_logs',['event_id'=>$event,'ticket_id'=>$ticket?(int)$ticket['id']:null,'operator_id'=>$actor,'point_id'=>$point,'request_id'=>$request,'operation'=>$operation,'result'=>$result,'adult_qty'=>$admittedA,'student_qty'=>$admittedS,'payload_hash'=>$payload,'response_json'=>json_encode($response,JSON_THROW_ON_ERROR),'created_at'=>$now]);
-            if($result==='ADMITTED')$this->audit($actor,'admit','ticket_scan_log',$log,$now);
+            if($simulated!==null){
+                $this->insert('audit_logs',['actor_user_id'=>$actor,'action'=>'tickets.access.qa.'.$operation,'subject_type'=>'ticket_scan_log','subject_id'=>(string)$log,'metadata_json'=>json_encode(['qa_mode'=>true,'simulated_utc'=>$simulated,'result'=>$result],JSON_THROW_ON_ERROR),'created_at'=>$now]);
+            }elseif($result==='ADMITTED')$this->audit($actor,'admit','ticket_scan_log',$log,$now);
             return $response;
         });
     }

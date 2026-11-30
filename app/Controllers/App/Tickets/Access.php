@@ -67,7 +67,9 @@ final class Access extends BaseController
         if(!$event)return $this->response->setStatusCode(404)->setBody('Evento inexistente.');
         $active=$db->table('event_access_points')->where(['event_id'=>$id,'active'=>1])->orderBy('name')->get()->getResultArray();
         $admin=$this->admin();
-        return $this->response->setBody(view('app/tickets/scanner',compact('event','active','admin')));
+        try{$qa=\App\Services\Tickets\TicketClock::simulated($db,$id);}
+        catch(InvalidArgumentException $e){return $this->response->setStatusCode(422)->setBody(esc($e->getMessage()));}
+        return $this->response->setBody(view('app/tickets/scanner',compact('event','active','admin','qa')));
     }
     public function configure(int $id):ResponseInterface
     {
