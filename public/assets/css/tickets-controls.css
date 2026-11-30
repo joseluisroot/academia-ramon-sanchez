@@ -49,3 +49,12 @@
 @media(max-width:380px){.ars-operation-range{grid-template-columns:1fr}.ars-operation-summary{gap:8px;padding:10px}.ars-operation-copy small{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.ars-operation-chevron{transition:none}}
 @media print{.ars-operation-list{display:none!important}}
+
+/* Inventory: server-side pagination and compact responsive filter bar. */
+.ars-inventory-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.ars-inventory-heading p{margin:0;color:#475569;font-size:13px}.ars-inventory-heading>strong{font-size:13px;color:#475569}
+.ars-admin .ars-inventory-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(100px,.65fr) auto;align-items:end;max-width:none;gap:12px;margin:0 0 18px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
+.ars-inventory-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ars-inventory-reset{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;background:white;color:#124b9a;border:1px solid #cbd5e1;border-radius:9px;font-size:13px;font-weight:600;text-decoration:none}.ars-inventory-reset:hover{background:#eff5fb}
+.ars-inventory-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}.ars-inventory-footer p{margin:0}.ars-inventory-footer .ars-server-pagination{margin:0}.ars-server-pagination .ars-page-button{display:inline-flex;align-items:center;justify-content:center}.ars-server-pagination .is-disabled{opacity:.45;cursor:default}
+@media(max-width:1150px){.ars-admin .ars-inventory-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ars-admin .ars-inventory-filters{grid-template-columns:1fr;padding:12px}.ars-inventory-actions>*{flex:1}.ars-inventory-footer{align-items:flex-start;flex-direction:column}.ars-server-pagination{max-width:100%}}
+@media print{.ars-inventory-filters,.ars-inventory-footer{display:none!important}}

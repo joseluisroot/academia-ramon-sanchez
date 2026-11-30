@@ -47,9 +47,14 @@ final class Commerce extends BaseController
         $query=$db->table('tickets t')->select('t.serial_number,t.status,tt.name,tt.price,v.name AS seller')->join('ticket_types tt','tt.id=t.type_id')->join('ticket_assignments a','a.ticket_id=t.id AND a.returned_at IS NULL','left')->join('ticket_sellers v','v.id=a.seller_id','left')->where('t.event_id',$id);
         if(is_string($serial)&&ctype_digit($serial))$query->where('t.serial_number',(int)$serial);
         if(is_string($status)&&in_array($status,['CREATED','PRINTED','ASSIGNED','SOLD','REDEEMED','CANCELLED'],true))$query->where('t.status',$status);
-        $page=max(1,min(100000,(int)(is_scalar($this->request->getGet('page'))?$this->request->getGet('page'):1)));
-        $rows=$query->orderBy('t.serial_number')->limit(101,($page-1)*100)->get()->getResultArray();$more=count($rows)>100;$rows=array_slice($rows,0,100);
-        return $this->response->setBody(view('app/tickets/commerce',compact('event','sellers','counts','totals','sales','settlements','rows','serial','status','page','more')));
+        $rawSize=$this->request->getGet('per_page');
+        $perPage=is_string($rawSize)&&in_array($rawSize,['10','25','50','100'],true)?(int)$rawSize:10;
+        $totalRows=(clone $query)->countAllResults();
+        $pages=max(1,(int)ceil($totalRows/$perPage));
+        $rawPage=$this->request->getGet('page');
+        $page=max(1,min($pages,is_string($rawPage)&&ctype_digit($rawPage)?(int)$rawPage:1));
+        $rows=$query->orderBy('t.serial_number')->limit($perPage,($page-1)*$perPage)->get()->getResultArray();
+        return $this->response->setBody(view('app/tickets/commerce',compact('event','sellers','counts','totals','sales','settlements','rows','serial','status','page','perPage','totalRows','pages')));
     }
     public function mutate(int $id):ResponseInterface
     {
