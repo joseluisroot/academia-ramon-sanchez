@@ -108,7 +108,7 @@
          const next=new DOMParser().parseFromString(html,'text/html').getElementById(id),current=document.getElementById(id);
          if(!next||!current)throw Error('Sección no disponible');next.querySelectorAll('script').forEach(el=>el.remove());return [current,next];
        });
-       if(!panel?.isConnected||controller.signal.aborted)return;
+       if(!panel?.isConnected||controller.signal.aborted||(!manual&&!liveEnabled)||busy)return;
        replacements.forEach(([current,next])=>current.replaceWith(next));
        document.dispatchEvent(new CustomEvent('ars:content',{detail:{root:document.getElementById('ars-attendance-history')}}));
        paintLive('Actualizado correctamente');

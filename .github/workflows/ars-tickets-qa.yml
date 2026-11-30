@@ -1,0 +1,34 @@
+name: ARS Tickets QA
+on:
+  push:
+    branches:
+      - 'release/ars-tickets-*'
+      - 'feature/ars-tickets'
+  pull_request:
+    branches:
+      - 'feature/ars-tickets'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, mysqli, gd, curl, dom, xml, zip, sqlite3
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer check-platform-reqs
+      - run: composer audit
+      - run: vendor/bin/phpunit tests/Tickets
+      - run: find app -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: find public/assets/js -name '*.js' -print0 | xargs -0 -n1 node --check
+      - run: npm ci
+      - run: npm audit
+      - run: npm run ui:build
