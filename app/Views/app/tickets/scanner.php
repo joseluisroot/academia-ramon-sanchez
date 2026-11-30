@@ -2,7 +2,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071b49"><title>ARS Access</title>
 <link rel="manifest" href="<?= esc(site_url('tickets/acceso/manifest'),'attr') ?>">
-<link rel="apple-touch-icon" href="<?= esc(site_url('tickets/acceso/icon/192'),'attr') ?>">
+<link rel="apple-touch-icon" href="<?= esc(site_url('tickets/acceso/icon/192').'?v=3','attr') ?>">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <?php foreach(['assets/css/tailwind.css','assets/vendor/fontawesome/css/fontawesome.min.css','assets/vendor/fontawesome/css/solid.min.css','assets/vendor/sweetalert2/sweetalert2.min.css','assets/css/ars-notifications.css'] as $asset): if(is_file(FCPATH.$asset)): ?><link rel="stylesheet" href="<?= esc(base_url($asset),'attr') ?>"><?php endif; endforeach ?>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css'),'attr') ?>">

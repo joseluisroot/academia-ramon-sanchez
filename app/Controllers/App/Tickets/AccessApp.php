@@ -18,7 +18,7 @@ final class AccessApp extends BaseController
             'id'=>site_url('tickets/acceso'),'name'=>'ARS Access','short_name'=>'ARS Access','lang'=>'es',
             'start_url'=>site_url('tickets/acceso'),'scope'=>(rtrim(site_url('tickets'),'/').'/'),'display'=>'standalone',
             'background_color'=>'#f8fafc','theme_color'=>'#071b49',
-            'icons'=>array_map(static fn($n)=>['src'=>site_url('tickets/acceso/icon/'.$n),'sizes'=>$n.'x'.$n,'type'=>'image/png','purpose'=>'any maskable'],[192,512])
+            'icons'=>array_map(static fn($n)=>['src'=>site_url('tickets/acceso/icon/'.$n).'?v=3','sizes'=>$n.'x'.$n,'type'=>'image/png','purpose'=>'any maskable'],[192,512])
         ])->setContentType('application/manifest+json');
     }
     public function worker():ResponseInterface
@@ -33,12 +33,20 @@ final class AccessApp extends BaseController
         $res=$this->metadata();
         if(!TicketAvailability::enabled()||!in_array($size,[192,512],true))return $res->setStatusCode(404);
         if(!function_exists('imagecreatetruecolor'))return $res->setStatusCode(503);
+        $custom=FCPATH.'assets/img/tickets/ars-access-brand.png';
+        $source=is_file($custom)?$custom:FCPATH.'assets/img/brand/escudo-academia-oficial.png';
+        $logo=is_file($source)?@imagecreatefrompng($source):false;
+        if(!$logo)return $res->setStatusCode(503);
         $im=imagecreatetruecolor($size,$size);
-        $navy=imagecolorallocate($im,7,27,73);$white=imagecolorallocate($im,255,255,255);$gold=imagecolorallocate($im,185,151,66);
+        $navy=imagecolorallocate($im,7,27,73);
         imagefill($im,0,0,$navy);
-        $rect=static function($x,$y,$w,$h,$c)use($im,$size){imagefilledrectangle($im,(int)($x*$size/192),(int)($y*$size/192),(int)(($x+$w)*$size/192),(int)(($y+$h)*$size/192),$c);};
-        foreach([[43,43,27,8],[43,43,8,27],[122,43,27,8],[141,43,8,27],[43,141,27,8],[43,122,8,27],[122,141,27,8],[141,122,8,27],[69,63,21,21],[102,63,21,21],[69,108,21,21],[102,108,9,9],[114,120,9,9]] as [$x,$y,$w,$h])$rect($x,$y,$w,$h,$white);
-        $rect(52,92,88,8,$gold);
+        imagealphablending($im,true);
+        // Fit the complete crest into the maskable safe circle, with no cropping.
+        $w=imagesx($logo);$h=imagesy($logo);
+        $scale=($size*0.78)/sqrt($w*$w+$h*$h);
+        $dw=max(1,(int)round($w*$scale));$dh=max(1,(int)round($h*$scale));
+        imagecopyresampled($im,$logo,(int)(($size-$dw)/2),(int)(($size-$dh)/2),0,0,$dw,$dh,$w,$h);
+        imagedestroy($logo);
         ob_start();imagepng($im);$bytes=ob_get_clean();imagedestroy($im);
         return $res->setContentType('image/png')->setBody($bytes);
     }

@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071b49"><meta name="robots" content="noindex,nofollow"><title>ARS Access</title>
 <link rel="manifest" href="<?= esc(site_url('tickets/acceso/manifest'),'attr') ?>">
-<link rel="apple-touch-icon" href="<?= esc(site_url('tickets/acceso/icon/192'),'attr') ?>">
+<link rel="apple-touch-icon" href="<?= esc(site_url('tickets/acceso/icon/192').'?v=3','attr') ?>">
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets.css'),'attr') ?>"><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-scanner.css'),'attr') ?>">
 <script defer src="<?= esc(base_url('assets/js/tickets-pwa.js?v=2'),'attr') ?>"></script></head><body class="tickets-page ars-scanner">
 <header class="ars-header"><strong>ARS Access</strong><a href="<?= esc(url_to('logout'),'attr') ?>">Cerrar sesión</a></header>
