@@ -58,6 +58,8 @@ $routes->group('tickets/eventos', ['filter' => ['session']], static function (Ro
     $routes->get('(:num)/supervision/exportar', 'App\\Tickets\\Supervision::export/$1');
     $routes->get('(:num)/acceso', 'App\\Tickets\\Access::index/$1');
     $routes->get('(:num)/acceso/escaner', 'App\\Tickets\\Access::scanner/$1');
+    $routes->get('(:num)/acceso/manifest', 'App\\Tickets\\Access::manifest/$1');
+    $routes->get('(:num)/acceso/worker', 'App\\Tickets\\Access::worker/$1');
     $routes->post('(:num)/acceso', 'App\\Tickets\\Access::process/$1');
     $routes->post('(:num)/acceso/configurar', 'App\\Tickets\\Access::configure/$1');
     $routes->get('(:num)/ventas', 'App\\Tickets\\Commerce::index/$1');

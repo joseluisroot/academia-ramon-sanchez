@@ -15,7 +15,7 @@
  
  const requestId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
  const notify=(msg,ok)=>{delete result.dataset.state;result.hidden=false;result.className='tickets-feedback '+(ok?'is-success':'is-error');result.textContent=msg;};
- const stop=()=>{loop++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=true;el('ars-camera-placeholder').hidden=false;el('ars-stop').hidden=true;el('ars-camera').hidden=false;starting=false;};
+ const stop=()=>{window.dispatchEvent(new CustomEvent('ars:camera',{detail:null}));loop++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;video.hidden=true;el('ars-camera-placeholder').hidden=false;el('ars-stop').hidden=true;el('ars-camera').hidden=false;starting=false;};
  const reset=()=>{verified=null;benefits.hidden=true;};
  const sync=()=>{const scanning=result.hidden;el('ars-scan-panel').hidden=!scanning;el('ars-reader-actions').hidden=scanning;el('ars-confirm').hidden=!verified||busy||!!pending;el('ars-next').hidden=scanning||busy||!!pending;el('ars-next').textContent=verified?'Cancelar verificación':'Siguiente tarjeta';field('point').disabled=!scanning||busy||!!pending||starting;};
  const lock=()=>{const locked=busy||!!pending||starting;['ars-verify','ars-confirm','ars-next','ars-camera'].forEach(id=>el(id).disabled=locked);['code','point','adults','students'].forEach(n=>field(n).disabled=locked);retry.disabled=busy;sync();};
@@ -24,7 +24,8 @@
    if(busy)return;paused=true;busy=true;pending=payload;retry.hidden=true;lock();result.hidden=false;result.className='tickets-feedback';delete result.dataset.state;result.textContent='Consultando servidor…';result.dataset.state='WORKING';sync();
    try{
      const body=new FormData();Object.entries(payload).forEach(([k,v])=>body.append(k,v));body.append(form.dataset.csrf,field(form.dataset.csrf).value);
-     const response=await fetch(form.getAttribute('action'),{method:'POST',body,credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
+     if(!navigator.onLine)throw Error('Sin conexión');
+     const response=await fetch(form.getAttribute('action'),{method:'POST',cache:'no-store',body,credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
      if(response.redirected||!(response.headers.get('content-type')||'').includes('application/json'))throw Error('Respuesta no confirmada.');
      const data=await response.json();renew(data);
      if(response.status>=500)throw Error(data.message||'Respuesta no confirmada.');
@@ -70,7 +71,7 @@
      if(!detector&&!fallback)throw Error('Este navegador no dispone de lector QR. Usa código manual o instala el lector local indicado en la documentación.');
      const camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
      if(marker!==loop){camera.getTracks().forEach(t=>t.stop());return;}
-     stream=camera;cameraMode=true;video.srcObject=stream;video.hidden=false;el('ars-camera-placeholder').hidden=true;el('ars-camera').hidden=true;el('ars-stop').hidden=false;await video.play();starting=false;lock();msg.textContent='Enfoca el QR de la tarjeta.';
+     stream=camera;cameraMode=true;video.srcObject=stream;video.hidden=false;el('ars-camera-placeholder').hidden=true;el('ars-camera').hidden=true;el('ars-stop').hidden=false;await video.play();window.dispatchEvent(new CustomEvent('ars:camera',{detail:stream.getVideoTracks()[0]}));starting=false;lock();msg.textContent='Enfoca el QR de la tarjeta.';
      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
      const scan=async()=>{
        if(marker!==loop||!stream)return;

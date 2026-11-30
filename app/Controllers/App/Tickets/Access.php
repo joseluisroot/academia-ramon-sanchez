@@ -71,6 +71,21 @@ final class Access extends BaseController
         catch(InvalidArgumentException $e){return $this->response->setStatusCode(422)->setBody(esc($e->getMessage()));}
         return $this->response->setBody(view('app/tickets/scanner',compact('event','active','admin','qa')));
     }
+    public function manifest(int $id):ResponseInterface
+    {
+        if($denied=$this->guard($id))return $denied;
+        $start=site_url('tickets/eventos/'.$id.'/acceso/escaner');
+        return $this->response->setJSON(['id'=>$start,'name'=>'ARS Access','short_name'=>'ARS Access','lang'=>'es','start_url'=>$start,'scope'=>site_url('tickets/eventos/'.$id.'/acceso/'),'display'=>'standalone','background_color'=>'#f8fafc','theme_color'=>'#071b49','icons'=>[
+            ['src'=>base_url('assets/img/tickets/ars-access-192.svg'),'sizes'=>'192x192','type'=>'image/svg+xml','purpose'=>'any'],
+            ['src'=>base_url('assets/img/tickets/ars-access-512.svg'),'sizes'=>'512x512','type'=>'image/svg+xml','purpose'=>'any']
+        ]])->setContentType('application/manifest+json');
+    }
+    public function worker(int $id):ResponseInterface
+    {
+        if($denied=$this->guard($id))return $denied;
+        // Network-only worker: never store authentication, QR data or admissions.
+        return $this->response->setContentType('application/javascript')->setBody("self.addEventListener('install',()=>self.skipWaiting());\nself.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch',()=>{});\n");
+    }
     public function configure(int $id):ResponseInterface
     {
         if($denied=$this->guard($id))return $denied;
