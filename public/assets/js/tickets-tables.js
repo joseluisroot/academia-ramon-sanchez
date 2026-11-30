@@ -11,9 +11,10 @@
    const rows=Array.from(body.rows);const scroll=table.closest('.tickets-table-scroll')||table;
    const section=table.closest('section');const title=section?.querySelector('h2')?.textContent||'Registros';
    table.setAttribute('aria-label',title);
+   if(scroll!==table){scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Tabla: '+title);}
    Array.from(head.rows[0].cells).forEach(th=>th.scope='col');
    rows.forEach(row=>Array.from(row.cells).forEach(cell=>{
-     const raw=cell.textContent.trim();if(cell.children.length===0&&Object.hasOwn(labels,raw)){
+     const raw=cell.textContent.trim();const heading=head.rows[0].cells[cell.cellIndex]?.textContent.trim()||'';if(/^(estado|anterior|nuevo)$/i.test(heading)&&cell.children.length===0&&Object.hasOwn(labels,raw)){
        cell.replaceChildren(make('span','ars-status ars-status-'+tones[raw],labels[raw]));
        cell.dataset.rawStatus=raw;
      }
@@ -39,7 +40,7 @@
      rows.forEach(row=>row.hidden=!shown.has(row));
      if(empty)empty.hidden=matched.length!==0;
      info.textContent=matched.length?'Mostrando '+(start+1)+'–'+end+' de '+matched.length+' registros cargados':'0 registros';
-     nav.replaceChildren();
+     nav.replaceChildren();nav.hidden=pages<=1;
      const button=(label,target,disabled,current=false)=>{const btn=make('button','ars-page-button'+(current?' is-current':''),label);btn.type='button';btn.disabled=disabled;if(current)btn.setAttribute('aria-current','page');btn.addEventListener('click',()=>{page=target;render();const focus=nav.querySelector('[aria-current="page"]');if(focus)focus.focus();});nav.append(btn);};
      button('Anterior',page-1,page===1);
      const numbers=new Set([1,pages]);for(let n=Math.max(1,page-2);n<=Math.min(pages,page+2);n++)numbers.add(n);

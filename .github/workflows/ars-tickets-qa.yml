@@ -8,6 +8,7 @@ on:
       - 'feature/ars-tickets-responsive-shell'
       - 'feature/ars-tickets-dashboard-experience'
       - 'feature/ars-tickets-events-experience'
+      - 'feature/ars-tickets-forms-tables'
       - 'develop/ars-tickets-*'
   pull_request:
     branches:

@@ -36,12 +36,13 @@ $title=$pageTitle??(isset($event['name'])?$event['name']:'ARS Tickets');
 <script defer src="<?= esc(base_url('assets/js/ars-notifications.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-events.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-admin.js'),'attr') ?>"></script>
-<script defer src="<?= esc(base_url('assets/js/tickets-tables.js'),'attr') ?>"></script>
+<script defer src="<?= esc(base_url('assets/js/tickets-tables.js?v=2'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-ajax.js'),'attr') ?>"></script>
 <script defer src="<?= esc(base_url('assets/js/tickets-admin-final.js'),'attr') ?>"></script>
 <link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-shell.css?v=2'),'attr') ?>">
 <?php if($path==='tickets'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-dashboard.css?v=1'),'attr') ?>"><?php endif ?>
 <?php if(preg_match('~^tickets/eventos(?:/[1-9][0-9]*)?$~D',$path)): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-events-experience.css?v=2'),'attr') ?>"><?php endif ?>
+<link rel="stylesheet" href="<?= esc(base_url('assets/css/tickets-controls.css?v=1'),'attr') ?>">
 </head><body class="tickets-page ars-admin">
 <a class="ars-skip" href="#contenido">Saltar al contenido</a>
 <div class="ars-shell">

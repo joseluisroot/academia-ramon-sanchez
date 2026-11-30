@@ -1,0 +1,36 @@
+/* UI-PRO-009 — shared administrative controls; standalone scanner unaffected. */
+.ars-admin{--ars-control-border:#cbd5e1;--ars-control-radius:9px;--ars-control-height:44px;--ars-control-ink:#182941;--ars-control-primary:#071b49}
+.ars-admin .tickets-form{min-width:0;gap:16px}
+.ars-admin .tickets-form label,.ars-admin .ars-filters label{min-width:0;line-height:1.45;gap:7px}
+.ars-admin .tickets-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),.ars-admin .ars-filters :is(input,select),.ars-admin .ars-table-control :is(input,select){max-width:100%;min-width:0;min-height:var(--ars-control-height);border:1px solid var(--ars-control-border);border-radius:var(--ars-control-radius);background:#fff;color:var(--ars-control-ink);padding:10px 12px;font-size:14px;line-height:1.4;box-sizing:border-box}
+.ars-admin .tickets-form textarea{min-height:96px;resize:vertical}
+.ars-admin .tickets-form :is(input,select,textarea):focus,.ars-admin .ars-filters :is(input,select):focus,.ars-admin .ars-table-control :is(input,select):focus{border-color:#124b9a}
+.ars-admin .tickets-form :is(input,select,textarea):disabled{background:#f1f5f9;color:#64748b;cursor:not-allowed}
+.ars-admin .tickets-form .tickets-check{display:flex;align-items:flex-start;gap:10px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:var(--ars-control-radius);min-height:44px}
+.ars-admin .tickets-check input[type=checkbox]{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:var(--ars-control-primary)}
+.ars-admin .tickets-form button,.ars-admin .tickets-action{min-height:44px;border-radius:var(--ars-control-radius);gap:8px;white-space:normal;text-align:center}
+.ars-admin .tickets-form button:disabled,.ars-admin button:disabled{opacity:.55;cursor:not-allowed}
+.ars-admin .tickets-form button.tickets-danger,.ars-admin .tickets-danger{background:white;color:#991b1b;border:1px solid #fecaca}
+.ars-admin .tickets-form button.tickets-danger:hover:not(:disabled),.ars-admin .tickets-danger:hover:not(:disabled){background:#fff1f2;color:#991b1b;border-color:#fca5a5}
+.ars-admin .ars-table-toolbar,.ars-admin .ars-table-footer{gap:12px;min-width:0}
+.ars-admin .ars-table-control{flex-wrap:wrap;min-width:0}
+.ars-admin .ars-table-search input{min-width:0;max-width:100%}
+.ars-admin .ars-page-button{min-width:44px;min-height:44px;border-radius:8px}
+.ars-admin .ars-page-button.is-current{background:#071b49;color:#fff}
+.ars-admin .ars-table-empty:not([hidden]){padding:20px 12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:9px;margin:12px 0}
+.ars-admin .tickets-table-scroll{max-width:100%;min-width:0;overscroll-behavior-x:contain}
+.ars-admin .tickets-table th{font-weight:650;color:#334155}
+.ars-admin .tickets-table td{overflow-wrap:anywhere}
+.ars-admin .ars-type-dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.ars-admin .ars-type-heading button[data-type-close]{min-width:44px;min-height:44px}
+.ars-admin #ticket-types .ars-type-actions button{height:auto;min-height:44px;max-height:none;width:112px;padding:8px;white-space:normal;line-height:1.25}
+.ars-admin .ars-server-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ars-admin .ars-server-pagination a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:600px){.ars-admin .tickets-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),.ars-admin .ars-filters :is(input,select),.ars-admin .ars-table-control :is(input,select){font-size:16px}
+.ars-admin .tickets-form{gap:12px}.ars-admin .tickets-form button{max-width:100%}
+.ars-admin .ars-table-toolbar,.ars-admin .ars-table-footer{align-items:stretch}
+.ars-admin .ars-table-search{display:flex;flex-wrap:nowrap;width:100%}.ars-admin .ars-table-search input{flex:1;width:0;min-width:0}
+.ars-admin .ars-pagination{gap:6px}.ars-admin .ars-type-dialog{padding:14px}
+.ars-admin .tickets-table-scroll:not(.ars-event-list .tickets-table-scroll){overflow-x:auto}
+}
+@media print{.ars-admin .tickets-table-scroll{overflow:visible}.ars-admin .ars-server-pagination{display:none!important}.ars-admin .tickets-table td{white-space:normal}}
