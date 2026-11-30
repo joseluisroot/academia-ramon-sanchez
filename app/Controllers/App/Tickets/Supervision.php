@@ -26,12 +26,15 @@ final class Supervision extends BaseController
         if($d=$this->guard())return $d;
         $db=db_connect();$event=$db->table('events')->where('id',$id)->get()->getRowArray();
         if(!$event)return $this->response->setStatusCode(404)->setBody('Evento inexistente.');
-        $s=(new SupervisionService($db))->summary($id);$blockers=SupervisionPolicy::blockers($s,gmdate('Y-m-d H:i:s'),$event['access_to']);
+        $qa=null;$qaError=null;
+        try{$qa=\App\Services\Tickets\TicketClock::simulated($db,$id);}catch(InvalidArgumentException $ex){$qaError=$ex->getMessage();}
+        $s=(new SupervisionService($db))->summary($id);$blockers=SupervisionPolicy::blockers($s,$qa??gmdate('Y-m-d H:i:s'),$event['access_to']);
+        if($qaError!==null)$blockers[]=$qaError;
         $incidents=$db->table('ticket_incidents i')->select('i.*,t.serial_number')->join('tickets t','t.id=i.ticket_id','left')->where('i.event_id',$id)->orderBy('i.status')->orderBy('i.id','DESC')->limit(100)->get()->getResultArray();
         $cancellations=$db->table('ticket_cancellations c')->select('c.*,t.serial_number')->join('tickets t','t.id=c.ticket_id')->where('c.event_id',$id)->orderBy('c.id','DESC')->limit(100)->get()->getResultArray();
         $closure=$db->table('ticket_event_closures')->where('event_id',$id)->get()->getRowArray();
         $history=$db->table('ticket_status_history h')->select('h.from_status,h.to_status,h.reason,h.actor_id,h.created_at,t.serial_number')->join('tickets t','t.id=h.ticket_id')->where('t.event_id',$id)->orderBy('h.id','DESC')->limit(100)->get()->getResultArray();
-        return $this->response->setBody(view('app/tickets/supervision',compact('event','s','blockers','incidents','cancellations','closure','history')));
+        return $this->response->setBody(view('app/tickets/supervision',compact('event','s','blockers','incidents','cancellations','closure','history','qa')));
     }
     public function mutate(int $id):ResponseInterface
     {

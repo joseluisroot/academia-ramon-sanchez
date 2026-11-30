@@ -39,4 +39,15 @@ final class TicketClockTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         TicketClock::resolve('testing',true,'ars_qa','ars_qa',6,6,'2026-02-30 17:30:00');
     }
+    public function testClosureUsesSimulatedTimeButPreservesFinancialBlockers():void
+    {
+        $summary=['assigned'=>0,'due'=>0,'incidents'=>0,'inconsistent'=>0];
+        $end='2026-12-19 02:00:00';
+        $before=TicketClock::resolve('development',true,'academia_ramon_sanchez','academia_ramon_sanchez',5,5,'2026-12-18 17:30:00');
+        $after=TicketClock::resolve('development',true,'academia_ramon_sanchez','academia_ramon_sanchez',5,5,'2026-12-19 08:00:00');
+        self::assertNotEmpty(\App\Services\Tickets\SupervisionPolicy::blockers($summary,$before,$end));
+        self::assertSame([], \App\Services\Tickets\SupervisionPolicy::blockers($summary,$after,$end));
+        $summary['due']=4000;
+        self::assertSame(['Existen saldos de responsables pendientes.'],\App\Services\Tickets\SupervisionPolicy::blockers($summary,$after,$end));
+    }
 }

@@ -69,12 +69,15 @@ final class SupervisionService
                 $this->audit($actor,$action,'ticket_cancellation',$n,$now);
             }elseif($action==='close'){
                 if($e['status']!=='OPEN')throw new InvalidArgumentException('El evento no está abierto.');
-                $s=$this->summary($id);$b=SupervisionPolicy::blockers($s,$now,$e['access_to']);
+                $qa=TicketClock::simulated($this->db,$id);
+                $s=$this->summary($id);$b=SupervisionPolicy::blockers($s,$qa??$now,$e['access_to']);
                 if($b)throw new InvalidArgumentException(implode(' ',$b));
+                if($qa!==null) $s+=['qa_mode'=>true,'simulated_utc'=>$qa,'real_utc'=>$now];
                 // The reference confirms physical/financial reconciliation, including direct sales.
                 $n=$this->insert('ticket_event_closures',['event_id'=>$id,'actor_id'=>$actor,'snapshot_json'=>json_encode($s,JSON_THROW_ON_ERROR),'reference'=>$note,'created_at'=>$now]);
                 if(!$this->db->table('events')->where(['id'=>$id,'status'=>'OPEN'])->update(['status'=>'CLOSED','updated_at'=>$now])||$this->db->affectedRows()!==1)throw new RuntimeException('Estado modificado.');
-                $this->audit($actor,$action,'ticket_event_closure',$n,$now);
+                if($qa===null)$this->audit($actor,$action,'ticket_event_closure',$n,$now);
+                else $this->insert('audit_logs',['actor_user_id'=>$actor,'action'=>'tickets.supervision.qa.close','subject_type'=>'ticket_event_closure','subject_id'=>(string)$n,'metadata_json'=>json_encode(['qa_mode'=>true,'simulated_utc'=>$qa],JSON_THROW_ON_ERROR),'created_at'=>$now]);
             }else throw new InvalidArgumentException('Operación inválida.');
             if(!$this->db->transStatus()||!$this->db->transCommit())throw new RuntimeException('No se pudo confirmar.');
         }catch(Throwable $ex){$this->db->transRollback();throw $ex;}
